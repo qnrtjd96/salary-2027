@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>2027 연봉 실수령액 계산기 — 이직하면 월급 얼마 오를까?</title>
+<meta name="description" content="2027년 4대보험 요율(국민연금 10%·건강보험 7.19%·장기요양 0.9994%)과 소득세로 연봉 실수령액을 계산합니다. 이직 시 성과급·연차·수습 손실까지 넣은 손익분기 연봉과 월 실수령 역산까지. 설치·로그인 없이 무료." />
+<meta name="theme-color" content="#f2f5fa" />
+<meta property="og:title" content="2027 연봉 실수령액 계산기" />
+<meta property="og:description" content="연봉 5,000만원 → 월 348만원. 이직하면 얼마 오르는지, 손익분기는 몇 %인지 3초에." />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://qnrtjd96.github.io/salary-2027/" />
+<meta property="og:site_name" content="2027 연봉 실수령액 계산기" />
+<meta property="og:locale" content="ko_KR" />
+<meta name="twitter:card" content="summary" />
+<link rel="canonical" href="https://qnrtjd96.github.io/salary-2027/" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230f766e'/%3E%3Ctext x='50' y='69' font-size='46' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'%3E%E2%82%A9%3C/text%3E%3C/svg%3E" />
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light;
+  --bg:#f2f5fa;
+  --panel:#ffffff;
+  --ink:#0d1526;
+  --ink2:#48566d;
+  --ink3:#8794a8;
+  --line:#e4e9f2;
+  --brand:#0f766e;
+  --brand-deep:#0b5d57;
+  --brand-soft:#e8f5f3;
+  --mint:#10b981;
+  --mint-soft:#e7f9f0;
+  --amber:#c2410c;
+  --amber-soft:#fff3e8;
+  --r:20px;
+  --shadow:0 18px 44px -30px rgba(13,21,38,.5);
+  --shadow-s:0 6px 18px -12px rgba(13,21,38,.35);
+}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard Variable",Pretendard,"Malgun Gothic","맑은 고딕","Noto Sans KR",system-ui,sans-serif;
+  font-size:16px;line-height:1.55;word-break:keep-all;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+}
+button{font:inherit;color:inherit}
+a{color:var(--brand)}
+.wrap{max-width:660px;margin:0 auto;padding:0 18px 88px}
+
+/* hero */
+.hero{position:relative;overflow:hidden;padding:44px 0 20px}
+.hero::before{
+  content:"";position:absolute;inset:-160px -30% auto -30%;height:420px;z-index:-1;
+  background:
+    radial-gradient(44% 58% at 22% 30%,rgba(15,118,110,.22),transparent 70%),
+    radial-gradient(42% 58% at 78% 20%,rgba(16,185,129,.16),transparent 72%),
+    radial-gradient(38% 48% at 52% 94%,rgba(194,65,12,.10),transparent 72%);
+  filter:blur(6px);
+}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;color:var(--brand);
+  background:var(--brand-soft);border:1px solid #d3ece8;border-radius:999px;padding:6px 12px;letter-spacing:-.01em}
+.hero h1{margin:16px 0 10px;font-size:clamp(29px,7.4vw,44px);line-height:1.16;font-weight:850;letter-spacing:-.045em}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--brand),var(--mint) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:0;color:var(--ink2);font-size:14.5px;letter-spacing:-.01em}
+.stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
+.stat{display:flex;align-items:baseline;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:13px;
+  padding:8px 12px;box-shadow:var(--shadow-s);font-size:12.5px;color:var(--ink2)}
+.stat b{font-size:15px;font-weight:850;color:var(--ink);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stat.teal b{color:var(--brand)}
+.stat.mint b{color:var(--mint)}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+section{margin-top:14px}
+.pad{padding:20px}
+.sec-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.sec-title{font-size:13px;font-weight:850;letter-spacing:.02em;color:var(--ink3)}
+.sec-title .num{display:inline-flex;width:20px;height:20px;border-radius:7px;background:var(--brand-soft);color:var(--brand);
+  font-size:11.5px;align-items:center;justify-content:center;margin-right:6px;font-weight:900;vertical-align:1px}
+.sec-sub{font-size:11.5px;color:var(--ink3);margin:-6px 0 14px;line-height:1.5}
+
+/* inputs */
+.field{margin-bottom:14px}
+.field:last-child{margin-bottom:0}
+.field > label{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:800;letter-spacing:-.01em;margin-bottom:7px}
+.field > label .hint{font-size:11.5px;font-weight:700;color:var(--ink3)}
+.inbox{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:14px;background:#fbfcff;padding:0 14px;transition:.15s}
+.inbox:focus-within{border-color:var(--brand);background:#fff;box-shadow:0 0 0 4px rgba(15,118,110,.09)}
+.inbox input{flex:1;min-width:0;border:0;background:transparent;padding:13px 0;font-size:24px;font-weight:850;letter-spacing:-.03em;
+  color:var(--ink);font-variant-numeric:tabular-nums;text-align:right;outline:none;appearance:textfield;-moz-appearance:textfield}
+.inbox input::-webkit-outer-spin-button,.inbox input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.inbox .unit{font-size:13px;font-weight:800;color:var(--ink3);flex:none}
+.inbox.sm input{font-size:17px;padding:10px 0;font-weight:800}
+.presets{display:flex;gap:6px;margin-top:7px;flex-wrap:wrap}
+.presets button{border:1px solid var(--line);background:#fbfcff;border-radius:9px;padding:5px 10px;font-size:12px;font-weight:800;
+  color:var(--ink2);cursor:pointer;transition:.14s}
+.presets button:hover{border-color:#c9d5ea;color:var(--ink)}
+.presets button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+
+.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.segs.two{grid-template-columns:repeat(2,1fr)}
+.seg{position:relative;display:block;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg span{display:block;text-align:center;border:1.5px solid var(--line);border-radius:11px;padding:10px 4px;font-size:13px;font-weight:800;
+  background:#fbfcff;transition:.14s;color:var(--ink2)}
+.seg input:checked + span{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-deep)}
+.seg:hover span{border-color:#c9d5ea}
+.seg input:focus-visible + span{box-shadow:0 0 0 3px rgba(15,118,110,.18)}
+
+details.more{border-top:1px dashed var(--line);margin-top:16px;padding-top:13px}
+details.more summary{cursor:pointer;font-size:13px;font-weight:800;color:var(--ink3);list-style:none;display:flex;align-items:center;gap:6px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::before{content:"";width:0;height:0;border-left:5px solid currentColor;border-top:4px solid transparent;border-bottom:4px solid transparent;transition:.15s}
+details.more[open] summary::before{transform:rotate(90deg)}
+details.more .note{font-size:11.5px;color:var(--ink3);margin:8px 0 12px;line-height:1.55}
+.chk{display:flex;align-items:flex-start;gap:9px;font-size:12.5px;color:var(--ink2);line-height:1.45;cursor:pointer;margin-top:10px}
+.chk input{margin:2px 0 0;width:17px;height:17px;accent-color:var(--brand);flex:none}
+.chk b{color:var(--ink);font-weight:800}
+
+/* result */
+.result{padding:20px;background:linear-gradient(168deg,#0d1f1e,#123f3a 62%,#0b1c22);border:0;color:#fff;border-radius:var(--r);box-shadow:0 26px 60px -38px rgba(9,40,38,.9)}
+.res-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.res-label{font-size:12.5px;font-weight:800;color:rgba(255,255,255,.62);letter-spacing:.02em}
+.badge{font-size:11.5px;font-weight:850;border-radius:999px;padding:5px 10px;letter-spacing:-.01em;white-space:nowrap}
+.badge.ok{background:rgba(16,185,129,.22);color:#8ef0c4;border:1px solid rgba(142,240,196,.35)}
+.badge.no{background:rgba(255,146,90,.18);color:#ffc09b;border:1px solid rgba(255,192,155,.35)}
+.res-big{display:flex;align-items:baseline;gap:4px;margin:8px 0 2px;font-variant-numeric:tabular-nums}
+.res-big .v{font-size:clamp(38px,10.4vw,54px);font-weight:900;letter-spacing:-.05em;line-height:1.05;
+  background:linear-gradient(100deg,#b9fff0,#8ef0c4 72%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.res-big .u{font-size:16px;font-weight:800;color:rgba(255,255,255,.72)}
+.res-sub{font-size:12.5px;color:rgba(255,255,255,.62);letter-spacing:-.01em}
+.res-sub b{color:rgba(255,255,255,.92);font-weight:800}
+.res-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}
+.res-cell{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:11px 12px}
+.res-cell .k{font-size:11px;font-weight:800;color:rgba(255,255,255,.55);letter-spacing:.01em}
+.res-cell .v{font-size:15.5px;font-weight:850;margin-top:3px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.res-cell .d{font-size:10.5px;color:rgba(255,255,255,.45);margin-top:1px}
+.bars{margin-top:14px}
+.bar-row{margin-top:10px}
+.bar-row:first-child{margin-top:0}
+.bar-lbl{display:flex;justify-content:space-between;font-size:11.5px;font-weight:800;color:rgba(255,255,255,.66);margin-bottom:5px}
+.bar-lbl b{color:#fff;font-variant-numeric:tabular-nums}
+.bar{height:9px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.bar > i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#10b981,#8ef0c4);transition:width .25s}
+.bar.two > i{background:linear-gradient(90deg,#3b82f6,#93c5fd)}
+.bar.three > i{background:linear-gradient(90deg,#c2410c,#fdba74)}
+.res-note{font-size:11px;color:rgba(255,255,255,.42);margin-top:12px;line-height:1.5}
+
+/* breakdown table */
+.bd{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.bd tr{border-bottom:1px solid #f1f4f9}
+.bd tr:last-child{border-bottom:0}
+.bd td{padding:8px 0;color:var(--ink2)}
+.bd td:last-child{text-align:right;font-weight:800;color:var(--ink);white-space:nowrap}
+.bd tr.sum td{border-top:2px solid var(--line);padding-top:10px;font-weight:850;color:var(--ink)}
+.bd tr.sum td:last-child{color:var(--brand-deep);font-size:14.5px}
+.bd .neg{color:var(--amber)}
+
+/* 이직 */
+.offer-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.offer-result{margin-top:16px;border:1.5px solid var(--line);border-radius:16px;padding:16px;background:#fbfcff}
+.or-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:800;color:var(--ink3)}
+.or-big{font-size:clamp(26px,7vw,34px);font-weight:900;letter-spacing:-.04em;margin:6px 0 2px;font-variant-numeric:tabular-nums}
+.or-big.up{color:var(--mint)}
+.or-big.down{color:var(--amber)}
+.or-sub{font-size:12.5px;color:var(--ink2)}
+.or-list{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+.or-list div{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:4px 0;color:var(--ink2)}
+.or-list div b{font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.or-list div.minus b{color:var(--amber)}
+.tips{list-style:none;padding:0;margin:14px 0 0}
+.tips li{display:flex;gap:8px;font-size:12.5px;color:var(--ink2);padding:7px 0;line-height:1.5;border-top:1px dashed #eef2f8}
+.tips li:first-child{border-top:0}
+.tips li .ic{flex:none;width:18px;height:18px;border-radius:6px;background:var(--brand-soft);color:var(--brand);font-size:11px;font-weight:900;
+  display:flex;align-items:center;justify-content:center;margin-top:1px}
+.tips li.hot .ic{background:var(--amber-soft);color:var(--amber)}
+.tips b{color:var(--ink);font-weight:850}
+
+/* 표 */
+.tblwrap{max-height:430px;overflow:auto;border:1px solid var(--line);border-radius:14px;-webkit-overflow-scrolling:touch}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;font-variant-numeric:tabular-nums}
+.tbl thead th{position:sticky;top:0;background:#f7f9fd;color:var(--ink3);font-size:11px;font-weight:850;padding:9px 12px;
+  text-align:right;border-bottom:1px solid var(--line);z-index:1}
+.tbl thead th:first-child{text-align:left}
+.tbl td{padding:8px 12px;text-align:right;border-bottom:1px solid #f4f6fa;color:var(--ink2)}
+.tbl td:first-child{text-align:left;font-weight:800;color:var(--ink)}
+.tbl tr.me{background:var(--brand-soft)}
+.tbl tr.me td{color:var(--brand-deep);font-weight:850}
+.tbl tr.me td:first-child::after{content:" 내 연봉";font-size:10px;color:var(--brand);font-weight:800}
+
+/* share */
+.share-img{width:100%;border-radius:14px;display:block;border:1px solid var(--line);background:#0d1f1e}
+.btn-row{display:flex;gap:8px;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:13px 16px;font-size:13.5px;font-weight:850;cursor:pointer;flex:1;transition:.15s;letter-spacing:-.01em}
+.btn.primary{background:var(--brand);color:#fff}
+.btn.primary:hover{background:var(--brand-deep)}
+.btn.ghost{background:#f1f5fa;color:var(--ink2);border:1px solid var(--line)}
+.btn.ghost:hover{background:#e9eff7}
+
+/* cross link */
+.xlink{display:flex;align-items:center;gap:13px;padding:16px 18px;border-radius:16px;text-decoration:none;color:#fff;
+  background:linear-gradient(112deg,#3b5bff,#7b5cff 62%,#a06bff);box-shadow:0 20px 40px -28px rgba(59,91,255,.85);margin-bottom:9px}
+.xlink.green{background:linear-gradient(112deg,#0f766e,#0e9f6e 60%,#65a30d);box-shadow:0 20px 40px -28px rgba(15,118,110,.8)}
+.xlink .tt{font-size:11px;font-weight:850;letter-spacing:.06em;color:rgba(255,255,255,.72)}
+.xlink .nm{font-size:14px;font-weight:850;letter-spacing:-.02em;margin-top:2px;line-height:1.3}
+.xlink .ar{margin-left:auto;font-size:19px;font-weight:900;opacity:.9}
+.xlink:hover{filter:brightness(1.06)}
+
+/* footer */
+.foot{margin-top:26px;font-size:11.5px;color:var(--ink3);line-height:1.7;letter-spacing:-.01em}
+.foot b{color:var(--ink2)}
+.foot ul{margin:8px 0 0;padding-left:16px}
+.foot li{margin-bottom:3px}
+.brandmark{margin-top:18px;display:flex;align-items:center;gap:8px;font-size:11.5px;font-weight:800;color:var(--ink3);flex-wrap:wrap}
+.brandmark .pill{background:#eaf0fa;border-radius:999px;padding:3px 9px;color:var(--ink2)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#0d1526;color:#fff;font-size:13px;font-weight:800;
+  padding:11px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.22s;z-index:50;box-shadow:0 18px 40px -20px rgba(0,0,0,.7)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* card only mode */
+body.cardmode{background:#eef1f7}
+body.cardmode .hero,body.cardmode section,body.cardmode .foot{display:none}
+body.cardmode #cardWrap{display:block}
+#cardWrap{display:none}
+#cardWrap canvas{width:1080px;max-width:100%;height:auto;display:block;background:#0d1f1e}
+
+@media (max-width:420px){
+  .res-grid{gap:6px}
+  .res-cell{padding:9px 8px}
+  .res-cell .v{font-size:14px}
+  .offer-grid{gap:8px}
+  .btn{padding:12px 12px;font-size:13px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="hero">
+  <div class="eyebrow">2027년 기준 · AI 10만원 실험실 3호</div>
+  <h1>연봉 <em>5,000만 원</em>,<br />월 <em>348만 원</em> 받아요</h1>
+  <p>2027년 4대보험·소득세로 계산한 내 실수령액. 이직 제안이 오면 <b>1년 손익</b>까지 같이 봅니다.</p>
+  <div class="stats">
+    <div class="stat teal"><b>10%</b> 국민연금</div>
+    <div class="stat"><b>7.19%</b> 건강보험</div>
+    <div class="stat mint"><b>0.9994%</b> 장기요양</div>
+  </div>
+</header>
+
+<!-- 1. 입력 -->
+<section class="card pad">
+  <div class="sec-head">
+    <div class="sec-title"><span class="num">1</span>내 연봉</div>
+    <div class="sec-title" id="effLabel" style="font-size:11px">실효 공제율 —</div>
+  </div>
+
+  <div class="field">
+    <label for="sal">세전 연봉 <span class="hint">비과세 제외 · 계약서 연봉</span></label>
+    <div class="inbox">
+      <input id="sal" inputmode="numeric" value="5,000" aria-label="세전 연봉(만원)" />
+      <span class="unit">만원</span>
+    </div>
+    <div class="presets" id="salPresets">
+      <button data-v="3000">3,000</button>
+      <button data-v="4000">4,000</button>
+      <button data-v="5000" class="on">5,000</button>
+      <button data-v="6000">6,000</button>
+      <button data-v="8000">8,000</button>
+      <button data-v="10000">1억</button>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>부양가족 <span class="hint">본인 포함</span></label>
+    <div class="segs">
+      <label class="seg"><input type="radio" name="dep" value="1" checked /><span>나 혼자</span></label>
+      <label class="seg"><input type="radio" name="dep" value="2" /><span>2명</span></label>
+      <label class="seg"><input type="radio" name="dep" value="3" /><span>3명</span></label>
+      <label class="seg"><input type="radio" name="dep" value="4" /><span>4명+</span></label>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>8세 이상 자녀 <span class="hint">자녀세액공제</span></label>
+    <div class="segs">
+      <label class="seg"><input type="radio" name="kids" value="0" checked /><span>없음</span></label>
+      <label class="seg"><input type="radio" name="kids" value="1" /><span>1명</span></label>
+      <label class="seg"><input type="radio" name="kids" value="2" /><span>2명</span></label>
+      <label class="seg"><input type="radio" name="kids" value="3" /><span>3명+</span></label>
+    </div>
+  </div>
+
+  <details class="more">
+    <summary>회사마다 다른 조건 (식대·고용보험)</summary>
+    <div class="note">체크하면 결과가 바로 바뀝니다. 둘 다 내 급여명세서에서 확인할 수 있어요.</div>
+    <label class="chk"><input type="checkbox" id="meal" /><span><b>식대 비과세 월 20만원</b> 받아요 — 과세 연봉이 240만원 줄어 세금·건보료가 내려가고, 그 240만원은 그대로 통장에 들어옵니다.</span></label>
+    <label class="chk"><input type="checkbox" id="emp" checked /><span><b>고용보험 1.0%</b> 적용 — 2027년 인상안(근로자 0.9→1.0%). 시행령이 아직 공포 전이라 회사가 0.9%로 떼면 체크를 풀어 주세요.</span></label>
+  </details>
+</section>
+
+<!-- 결과 -->
+<section class="result">
+  <div class="res-top">
+    <div class="res-label">월 실수령액</div>
+    <div class="badge ok" id="effBadge">4대보험+세금 21.5%</div>
+  </div>
+  <div class="res-big"><span class="v" id="netBig">348</span><span class="u" id="netUnit">만 6,164원</span></div>
+  <div class="res-sub" id="resSub">연봉 <b>5,000만원</b> · 연 실수령 <b>4,183만원</b></div>
+
+  <div class="res-grid">
+    <div class="res-cell"><div class="k">연 실수령</div><div class="v" id="cellYear">4,183만</div><div class="d">×12</div></div>
+    <div class="res-cell"><div class="k">4대보험</div><div class="v" id="cellIns">42만</div><div class="d">월 · 근로자분</div></div>
+    <div class="res-cell"><div class="k">세금</div><div class="v" id="cellTax">26만</div><div class="d">월 · 소득세+지방</div></div>
+  </div>
+
+  <div class="bars">
+    <div class="bar-row">
+      <div class="bar-lbl"><span>4대보험 (근로자)</span><b id="barInsTxt">—</b></div>
+      <div class="bar"><i id="barIns" style="width:0%"></i></div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-lbl"><span>소득세 + 지방소득세</span><b id="barTaxTxt">—</b></div>
+      <div class="bar two"><i id="barTax" style="width:0%"></i></div>
+    </div>
+  </div>
+  <div class="res-note" id="resNote">연말정산으로 돌려받는 금액은 따로예요. 여기 숫자는 1년 평균입니다.</div>
+</section>
+
+<!-- 2. 공제 내역 -->
+<section class="card pad">
+  <div class="sec-head">
+    <div class="sec-title"><span class="num">2</span>어디서 빠졌나</div>
+    <div class="sec-title" style="font-size:11px">2027년 귀속</div>
+  </div>
+  <table class="bd" id="bdTable"></table>
+  <div class="sec-sub" style="margin:12px 0 0">건강보험료·장기요양·국민연금은 소득공제, 나머지 세금은 세액공제 순서로 빠집니다.</div>
+</section>
+
+<!-- 3. 이직 -->
+<section class="card pad">
+  <div class="sec-head">
+    <div class="sec-title"><span class="num">3</span>이직하면 이득일까</div>
+    <div class="sec-title" style="font-size:11px">1년 손익</div>
+  </div>
+  <div class="sec-sub">연봉만 보면 착각합니다. 성과급·연차·수습을 넣어 1년 뒤 통장을 비교하세요.</div>
+
+  <div class="offer-grid">
+    <div class="field" style="margin-bottom:0">
+      <label for="offer">제안 연봉 <span class="hint">만원</span></label>
+      <div class="inbox sm"><input id="offer" inputmode="numeric" value="5,500" aria-label="제안 연봉(만원)" /><span class="unit">만원</span></div>
+    </div>
+    <div class="field" style="margin-bottom:0">
+      <label for="bonus">포기하는 성과급 <span class="hint">만원</span></label>
+      <div class="inbox sm"><input id="bonus" inputmode="numeric" value="0" aria-label="이직으로 포기하는 성과급(만원)" /><span class="unit">만원</span></div>
+    </div>
+  </div>
+
+  <details class="more" id="offerMore">
+    <summary>연차·수습까지 넣기</summary>
+    <div class="note">회사를 옮기면 남은 연차는 대부분 사라지고, 수습기간에는 급여가 깎이는 경우가 많습니다.</div>
+    <div class="offer-grid">
+      <div class="field" style="margin-bottom:12px">
+        <label for="leave">남은 연차 <span class="hint">일</span></label>
+        <div class="inbox sm"><input id="leave" inputmode="numeric" value="0" aria-label="남은 연차 일수" /><span class="unit">일</span></div>
+      </div>
+      <div class="field" style="margin-bottom:12px">
+        <label for="prob">수습 기간 <span class="hint">개월</span></label>
+        <div class="inbox sm"><input id="prob" inputmode="numeric" value="0" aria-label="수습 기간(개월)" /><span class="unit">개월</span></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="probRate">수습 급여 <span class="hint">정규 대비 %</span></label>
+      <div class="inbox sm"><input id="probRate" inputmode="numeric" value="90" aria-label="수습 기간 급여 비율(%)" /><span class="unit">%</span></div>
+    </div>
+  </details>
+
+  <div class="offer-result">
+    <div class="or-head"><span>1년 뒤 통장 차이</span><span id="orPct">+10.0%</span></div>
+    <div class="or-big up" id="orBig">+1,452,000원</div>
+    <div class="or-sub" id="orSub">제안 연봉 5,500만원이면 월 실수령이 12만원 늘어요.</div>
+    <div class="or-list" id="orList"></div>
+    <ul class="tips" id="orTips"></ul>
+  </div>
+</section>
+
+<!-- 4. 역산 -->
+<section class="card pad">
+  <div class="sec-head">
+    <div class="sec-title"><span class="num">4</span>목표 월급에서 연봉 역산</div>
+  </div>
+  <div class="field" style="margin-bottom:6px">
+    <label for="target">받고 싶은 월 실수령 <span class="hint">만원</span></label>
+    <div class="inbox">
+      <input id="target" inputmode="numeric" value="400" aria-label="목표 월 실수령(만원)" />
+      <span class="unit">만원</span>
+    </div>
+  </div>
+  <div id="targetOut" style="font-size:13px;color:var(--ink2);margin-top:10px">—</div>
+</section>
+
+<!-- 5. 표 -->
+<section class="card pad">
+  <div class="sec-head">
+    <div class="sec-title"><span class="num">5</span>연봉별 실수령표</div>
+    <div class="sec-title" style="font-size:11px">100만원 단위</div>
+  </div>
+  <div class="tblwrap">
+    <table class="tbl" id="tbl">
+      <thead><tr><th>연봉</th><th>월 실수령</th><th>연 실수령</th></tr></thead>
+      <tbody id="tblBody"></tbody>
+    </table>
+  </div>
+  <div class="sec-sub" style="margin:10px 0 0">위에서 고른 부양가족·자녀·식대 조건이 그대로 적용됩니다.</div>
+</section>
+
+<!-- 6. 공유 -->
+<section class="card pad">
+  <div class="sec-head">
+    <div class="sec-title"><span class="num">6</span>결과 공유하기</div>
+  </div>
+  <img class="share-img" id="cardImg" alt="내 2027 연봉 실수령액 결과 공유 카드" />
+  <div class="btn-row">
+    <button class="btn primary" id="dlBtn">공유 카드 저장</button>
+    <button class="btn ghost" id="copyBtn">링크 복사</button>
+  </div>
+  <div style="margin-top:10px;font-size:11.5px;color:var(--ink3)">결과가 담긴 주소도 함께 복사돼요. 단톡방에 붙이면 상대도 같은 숫자로 열립니다.</div>
+</section>
+
+<section>
+  <a class="xlink green" href="https://qnrtjd96.github.io/card-tax-2026/" target="_blank" rel="noopener">
+    <div>
+      <div class="tt">2호 웹툴</div>
+      <div class="nm">2026 연말정산 카드 황금비율 계산기 — 12월에 뭘 써야 하나</div>
+    </div>
+    <div class="ar">→</div>
+  </a>
+  <a class="xlink" href="https://qnrtjd96.github.io/yeonyu-2027/" target="_blank" rel="noopener">
+    <div>
+      <div class="tt">1호 웹툴</div>
+      <div class="nm">2027 연차·황금연휴 계산기 — 연차 3일로 열흘</div>
+    </div>
+    <div class="ar">→</div>
+  </a>
+</section>
+
+<div class="foot">
+  <b>적용 기준 (2027년 귀속)</b>
+  <ul>
+    <li><b>국민연금 10%</b>(근로자 5%) — 연금개혁에 따라 2026년 9.5%에서 인상, 2033년 13%까지 매년 0.5%p. 기준소득월액 상한 659만원·하한 41만원(2026.7.~2027.6. 적용분).</li>
+    <li><b>건강보험 7.19%</b>(근로자 3.595%) — 2026.9.8. 건강보험정책심의위원회에서 2027년 동결 의결. <b>장기요양 0.9994%</b>(근로자 0.4997%, 건강보험료의 13.90%).</li>
+    <li><b>고용보험 근로자 1.0%</b> — 2026.9.22. 입법예고된 2027년 인상안(0.9→1.0%) 기준. 시행령 공포 전이라 회사가 0.9%로 떼면 위 조건에서 체크를 풀어 주세요(월 3,000원 안팎 차이).</li>
+    <li><b>소득세</b> — 2026.12.2. 국회를 통과한 세법개정안에 과세표준 구간 조정이 없어 종합소득 기본세율 8구간(6~45%)을 그대로 적용합니다. 근로소득공제 한도 2,000만원, 기본공제 1명당 150만원, 표준세액공제 13만원(건강보험료 공제를 받지 않을 때), 근로소득세액공제 총급여별 한도 74·66·50·20만원, 자녀세액공제 1명 25만·2명 55만·3명 이상 55만+(n−2)×40만원.</li>
+    <li>건강보험료·장기요양보험료는 특별소득공제(보험료공제), 국민연금은 연금보험료공제로 빼고, 두 경우(보험료공제 vs 표준세액공제)를 모두 계산해 세금이 적은 쪽을 씁니다.</li>
+  </ul>
+  <b style="display:block;margin-top:12px">계산의 한계</b>
+  <ul>
+    <li>연봉을 12로 나눈 금액을 매월 같은 보수로 보고 1년 평균을 계산합니다. 실제로는 간이세액표로 매월 떼고 연말정산에서 정산하므로, 월별 입금액은 이 숫자와 조금 다를 수 있습니다.</li>
+    <li>연금계좌·보장성보험·의료비·월세·기부금 세액공제, 중소기업 취업자 감면, 성과급·상여 지급 시점, 주휴·수당 구성은 반영하지 않습니다. 회사 급여명세서와 홈택스 연말정산 결과가 우선입니다.</li>
+    <li>이직 손익의 연차수당은 통상임금(월급÷209×8) 가정, 성과급은 전액 상실 가정입니다. 퇴직금은 이직 시 정산되므로 손실로 넣지 않았습니다. 세무·노무 자문이 아닙니다.</li>
+  </ul>
+  <div class="brandmark"><span class="pill">AI 10만원 실험실</span> 실험 3호 · 운영비 0원 · 광고 없음</div>
+</div>
+</div>
+
+<div class="toast" id="toast">복사했어요</div>
+<div id="cardWrap"><canvas id="shareCanvas" width="1080" height="1350"></canvas></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var SITE_URL = "https://qnrtjd96.github.io/salary-2027/";
+  var FONT = "-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif";
+
+  /* ---------- 숫자 ---------- */
+  function digits(s){ return String(s||"").replace(/[^0-9]/g,""); }
+  function comma(n){ return Number(n||0).toLocaleString("ko-KR"); }
+  function fmtWon(v){
+    v = Math.round(v);
+    if (v === 0) return "0원";
+    var sign = v < 0 ? "-" : ""; v = Math.abs(v);
+    var man = Math.floor(v/10000), rest = v%10000;
+    if (man === 0) return sign + comma(rest) + "원";
+    if (rest === 0) return sign + comma(man) + "만원";
+    return sign + comma(man) + "만 " + comma(rest) + "원";
+  }
+  function fmtBig(v){
+    v = Math.round(v);
+    if (v === 0) return ["0","원"];
+    var man = Math.floor(v/10000), rest = v%10000;
+    if (man === 0) return [comma(rest),"원"];
+    if (rest === 0) return [comma(man),"만원"];
+    return [comma(man),"만 " + comma(rest) + "원"];
+  }
+  function fmtMan(v){
+    v = Math.round(v);
+    if (v >= 100000000) {
+      var eok = Math.floor(v/100000000), m = Math.round((v%100000000)/10000);
+      return comma(eok) + "억" + (m ? " " + comma(m) + "만" : "");
+    }
+    var man = v/10000;
+    var s = (Math.abs(man - Math.round(man)) < 0.05) ? comma(Math.round(man)) : (Math.round(man*10)/10).toLocaleString("ko-KR");
+    return s + "만";
+  }
+  function pct(x){ return Math.round(x*100); }
+  function clamp(n, a, b){ return Math.min(b, Math.max(a, n)); }
+
+  /* ---------- 2027년 기준 요율 ---------- */
+  var RATE = {
+    pension: 0.05,
+    health: 0.03595,
+    ltc: 0.004997,
+    employ: 0.010,
+    employOld: 0.009,
+    penMin: 410000,
+    penMax: 6590000
+  };
+  var MEAL_DEDUCT = 2400000;   // 식대 비과세 월 20만 × 12
+  var TAX_BRACKETS = [
+    [14000000, 0.06, 0],
+    [50000000, 0.15, 1260000],
+    [88000000, 0.24, 5760000],
+    [150000000, 0.35, 15440000],
+    [300000000, 0.38, 19940000],
+    [500000000, 0.40, 25940000],
+    [1000000000, 0.42, 35940000],
+    [Infinity, 0.45, 65940000]
+  ];
+
+  function floor10(x){ return Math.floor((x + 1e-6)/10)*10; }
+
+  function premiums(monthlyPay, employRate){
+    var penBase = Math.min(Math.max(monthlyPay, RATE.penMin), RATE.penMax);
+    var pension = floor10(penBase * RATE.pension);
+    var health  = floor10(monthlyPay * RATE.health);
+    var ltc     = floor10(monthlyPay * RATE.ltc);
+    var employ  = floor10(monthlyPay * employRate);
+    return { pension:pension, health:health, ltc:ltc, employ:employ,
+             total:pension+health+ltc+employ };
+  }
+
+  function earnedDeduction(gross){
+    var d;
+    if (gross <= 5000000)       d = gross * 0.70;
+    else if (gross <= 15000000) d = 3500000 + (gross - 5000000) * 0.40;
+    else if (gross <= 45000000) d = 7500000 + (gross - 15000000) * 0.15;
+    else if (gross <= 100000000)d = 12000000 + (gross - 45000000) * 0.05;
+    else                        d = 14750000 + (gross - 100000000) * 0.02;
+    return Math.min(d, 20000000);
+  }
+
+  function calcTax(base){
+    if (!(base > 0)) return 0;
+    for (var i=0;i<TAX_BRACKETS.length;i++){
+      var cap = TAX_BRACKETS[i][0];
+      if (base <= cap) return Math.max(0, Math.round(base * TAX_BRACKETS[i][1]) - TAX_BRACKETS[i][2]);
+    }
+    return 0;
+  }
+
+  function laborCredit(tax, gross){
+    var raw = tax <= 1300000 ? tax * 0.55 : 715000 + (tax - 1300000) * 0.30;
+    var cap;
+    if (gross <= 33000000)       cap = 740000;
+    else if (gross <= 70000000)  cap = Math.max(660000, 740000 - (gross - 33000000) * 0.008);
+    else if (gross <= 120000000) cap = Math.max(500000, 660000 - (gross - 70000000) * 0.5);
+    else                         cap = Math.max(200000, 500000 - (gross - 120000000) * 0.5);
+    return Math.round(Math.min(raw, cap));
+  }
+
+  function childCredit(n){
+    if (n <= 0) return 0;
+    if (n === 1) return 250000;
+    if (n === 2) return 550000;
+    return 550000 + (n - 2) * 400000;
+  }
+
+  /* gross: 과세 대상 연 총급여 / dep: 기본공제 인원(본인 포함) */
+  function netOf(gross, dep, kids, employRate){
+    gross = Math.max(0, Math.round(gross));
+    var monthlyPay = Math.floor(gross / 12);
+    var p = premiums(monthlyPay, employRate);
+    var py = { pension:p.pension*12, health:p.health*12, ltc:p.ltc*12, employ:p.employ*12,
+               total:p.total*12 };
+
+    var earned = earnedDeduction(gross);
+    var incomeAmount = gross - earned;
+    var baseDed = 1500000 * Math.max(1, dep);
+    var kidCredit = childCredit(kids);
+
+    var best = null;
+    [true, false].forEach(function(useHealth){
+      var ded = baseDed + py.pension + (useHealth ? py.health + py.ltc : 0);
+      var base = Math.floor(Math.max(0, incomeAmount - ded) / 1000) * 1000;
+      var tax = calcTax(base);
+      var credit = laborCredit(tax, gross);
+      var std = useHealth ? 0 : 130000;
+      var finalTax = Math.max(0, tax - credit - std - kidCredit);
+      var cand = { useHealth:useHealth, ded:ded, base:base, calcTax:tax,
+                   laborCredit:credit, std:std, kidCredit:kidCredit, incomeTax:finalTax };
+      if (!best || cand.incomeTax < best.incomeTax) best = cand;
+    });
+
+    var localTax = Math.floor(best.incomeTax * 0.1 / 10) * 10;
+    var totalDed = py.total + best.incomeTax + localTax;
+    var annualNet = gross - totalDed;
+    return {
+      gross: gross, monthlyPay: monthlyPay, premiums: p, premiumsYear: py,
+      earned: Math.round(earned), incomeAmount: incomeAmount,
+      baseDed: baseDed, pensionDed: py.pension, healthDed: best.useHealth ? py.health + py.ltc : 0,
+      useHealth: best.useHealth, base: best.base, calcTax: best.calcTax,
+      laborCredit: best.laborCredit, stdCredit: best.std, kidCredit: best.kidCredit,
+      incomeTax: best.incomeTax, localTax: localTax,
+      totalDed: totalDed, annualNet: annualNet, monthlyNet: Math.floor(annualNet / 12),
+      effRate: gross > 0 ? totalDed / gross : 0
+    };
+  }
+
+  /* 식대 비과세까지 반영한 최종 계산 */
+  function calculate(gross, dep, kids, meal, employRate){
+    gross = Math.max(0, Math.round(gross));
+    if (gross === 0) {
+      return { gross:0, grossInput:0, monthlyPay:0, premiums:{pension:0,health:0,ltc:0,employ:0,total:0},
+               premiumsYear:{pension:0,health:0,ltc:0,employ:0,total:0}, earned:0, incomeAmount:0,
+               baseDed:0, pensionDed:0, healthDed:0, useHealth:false, base:0, calcTax:0,
+               laborCredit:0, stdCredit:0, kidCredit:0, incomeTax:0, localTax:0,
+               totalDed:0, annualNet:0, monthlyNet:0, effRate:0 };
+    }
+    var taxable = Math.max(0, gross - (meal ? MEAL_DEDUCT : 0));
+    var r = netOf(taxable, dep, kids, employRate);
+    if (meal) {
+      r.annualNet += MEAL_DEDUCT;
+      r.monthlyNet = Math.floor(r.annualNet / 12);
+      r.meal = MEAL_DEDUCT;
+    }
+    r.effRate = r.totalDed / gross;
+    r.grossInput = gross;
+    return r;
+  }
+
+  /* ---------- 상태 ---------- */
+  var state = { sal:5000, dep:1, kids:0, meal:false, emp:true,
+                offer:5500, bonus:0, leave:0, prob:0, probRate:90, target:400 };
+
+  function empRate(){ return state.emp ? RATE.employ : RATE.employOld; }
+
+  function readParams(){
+    var q = new URLSearchParams(location.search);
+    function num(k, d, min, max){
+      var v = q.get(k); if (v === null) return d;
+      var n = Number(digits(v)); if (!n && digits(v) === "") return d;
+      return clamp(n, min, max);
+    }
+    state.sal = num("sal", state.sal, 0, 100000);
+    state.dep = num("dep", state.dep, 1, 4);
+    state.kids = num("kids", state.kids, 0, 3);
+    state.meal = q.get("meal") === "1";
+    state.emp = q.get("emp") !== "0";
+    state.offer = num("of", state.offer, 0, 100000);
+    state.bonus = num("bn", state.bonus, 0, 100000);
+    state.leave = num("lv", state.leave, 0, 999);
+    state.prob = num("pb", state.prob, 0, 12);
+    state.probRate = num("pr", state.probRate, 0, 100);
+    state.target = num("tg", state.target, 0, 10000);
+  }
+  function paramUrl(){
+    return location.origin + location.pathname + "?sal=" + state.sal + "&dep=" + state.dep
+      + "&kids=" + state.kids + "&meal=" + (state.meal?1:0) + "&emp=" + (state.emp?1:0)
+      + (state.offer !== 5500 ? "&of=" + state.offer : "")
+      + (state.bonus ? "&bn=" + state.bonus : "")
+      + (state.leave ? "&lv=" + state.leave : "")
+      + (state.prob ? "&pb=" + state.prob + "&pr=" + state.probRate : "");
+  }
+
+  /* ---------- 역산 ---------- */
+  function salaryForNet(targetMonthly, dep, kids, meal){
+    var lo = 0, hi = 500000000;
+    for (var i=0;i<90;i++){
+      var mid = (lo+hi)/2;
+      if (calculate(mid, dep, kids, meal, empRate()).monthlyNet >= targetMonthly) hi = mid;
+      else lo = mid;
+    }
+    return Math.round(hi/10000)*10000;
+  }
+
+  /* ---------- 이직 손익 ---------- */
+  function offerCalc(){
+    var A = state.sal * 10000, B = state.offer * 10000;
+    var rate = empRate();
+    var na = calculate(A, state.dep, state.kids, state.meal, rate);
+    var nb = calculate(B, state.dep, state.kids, state.meal, rate);
+    var annualGain = nb.annualNet - na.annualNet;
+    var monthlyGain = Math.floor(annualGain / 12);
+
+    var leavePay = state.leave * (A/12/209*8);       // 통상임금 1일 × 남은 연차
+    var bonusLoss = state.bonus * 10000;
+    var netRatio = B > 0 ? nb.annualNet / B : 0;
+    var probLoss = state.prob * (B/12) * (1 - state.probRate/100) * netRatio;
+
+    var loss = leavePay + bonusLoss + probLoss;
+    var net1y = annualGain - loss;
+    var payback = monthlyGain > 0 ? loss / monthlyGain : Infinity;
+
+    // 손익분기: annualGain(B) >= loss(B) (수습 감액은 B에 따라 커짐)
+    function gapAt(x){
+      var n = calculate(x, state.dep, state.kids, state.meal, rate);
+      var g = n.annualNet - na.annualNet;
+      var pl = state.prob * (x/12) * (1 - state.probRate/100) * (x > 0 ? n.annualNet/x : 0);
+      var l = leavePay + bonusLoss + pl;
+      return g - l;
+    }
+    var breakEven = null;
+    if (gapAt(A) >= 0) breakEven = A;
+    else {
+      var lo = A, hi = Math.max(A*3, A+30000000);
+      for (var i=0;i<100;i++){
+        var mid = (lo+hi)/2;
+        if (gapAt(mid) >= 0) hi = mid; else lo = mid;
+      }
+      breakEven = (hi < A*3 - 1) ? Math.round(hi/10000)*10000 : null;
+    }
+    return { A:A, B:B, na:na, nb:nb, annualGain:annualGain, monthlyGain:monthlyGain,
+             leavePay:leavePay, bonusLoss:bonusLoss, probLoss:probLoss, loss:loss,
+             net1y:net1y, payback:payback, breakEven:breakEven };
+  }
+
+  /* ---------- 렌더 ---------- */
+  function renderMs(){
+    var gross = state.sal * 10000;
+    var r = calculate(gross, state.dep, state.kids, state.meal, empRate());
+    var big = fmtBig(r.monthlyNet);
+    $("netBig").textContent = big[0];
+    $("netUnit").textContent = big[1];
+
+    $("resSub").innerHTML = "연봉 <b>" + fmtWon(gross) + "</b> · 연 실수령 <b>" + fmtWon(r.annualNet) + "</b>";
+    $("cellYear").textContent = fmtMan(r.annualNet);
+    $("cellIns").textContent = fmtMan(r.premiums.total);
+    $("cellTax").textContent = fmtMan(Math.floor((r.incomeTax + r.localTax)/12));
+
+    var eff = gross > 0 ? Math.round((r.totalDed/gross)*1000)/10 : 0;
+    $("effBadge").textContent = "4대보험+세금 " + (gross > 0 ? eff.toFixed(1) : "0") + "%";
+    $("effLabel").textContent = "실효 공제율 " + (gross > 0 ? eff.toFixed(1) : "0") + "%";
+
+    var insPct = gross > 0 ? clamp(r.premiumsYear.total/gross*100, 0, 100) : 0;
+    var taxPct = gross > 0 ? clamp((r.incomeTax + r.localTax)/gross*100, 0, 100) : 0;
+    $("barIns").style.width = Math.max(2, insPct) + "%";
+    $("barInsTxt").textContent = "월 " + comma(r.premiums.total) + "원 · " + insPct.toFixed(1) + "%";
+    $("barTax").style.width = Math.max(2, taxPct) + "%";
+    $("barTaxTxt").textContent = "월 " + comma(Math.floor((r.incomeTax + r.localTax)/12)) + "원 · " + taxPct.toFixed(1) + "%";
+
+    var note = "소득세는 연말정산 기준으로 계산했어요(월별 원천징수는 조금 다를 수 있음).";
+    if (state.meal) note = "식대 비과세 20만원을 포함해 계산했어요. 과세 연봉은 " + fmtWon(gross - MEAL_DEDUCT) + "입니다.";
+    $("resNote").textContent = note;
+
+    /* 공제 내역 */
+    var rows = [
+      ["세전 연봉", fmtWon(gross), 0],
+      ["근로소득공제", "-" + fmtWon(r.earned), 1],
+      ["기본공제 " + Math.max(1,state.dep) + "명", "-" + fmtWon(r.baseDed), 1],
+      ["국민연금(연금보험료공제)", "-" + fmtWon(r.pensionDed), 1]
+    ];
+    if (state.meal) rows.splice(1, 0, ["식대 비과세", "-" + fmtWon(MEAL_DEDUCT), 1]);
+    if (r.healthDed > 0) rows.push(["건강·장기요양보험료", "-" + fmtWon(r.healthDed), 1]);
+    rows.push(["과세표준", fmtWon(r.base), 2]);
+    rows.push(["산출세액", fmtWon(r.calcTax), 0]);
+    rows.push(["근로소득세액공제", "-" + fmtWon(r.laborCredit), 1]);
+    if (r.kidCredit) rows.push(["자녀세액공제", "-" + fmtWon(r.kidCredit), 1]);
+    if (r.stdCredit) rows.push(["표준세액공제", "-" + fmtWon(r.stdCredit), 1]);
+    rows.push(["결정 소득세", fmtWon(r.incomeTax), 0]);
+    rows.push(["지방소득세(10%)", fmtWon(r.localTax), 0]);
+    rows.push(["1년 총 공제", fmtWon(r.totalDed), 2]);
+
+    var html = "";
+    rows.forEach(function(row){
+      var cls = row[2] === 2 ? ' class="sum"' : "";
+      var vcls = row[2] === 1 ? ' class="neg"' : "";
+      html += "<tr" + cls + "><td>" + row[0] + "</td><td" + vcls + ">" + row[1] + "</td></tr>";
+    });
+    $("bdTable").innerHTML = html;
+
+    renderOffer(r);
+    renderTarget(r);
+    renderTable(r);
+    drawCard(r);
+    $("cardImg").src = $("shareCanvas").toDataURL("image/png");
+  }
+
+  function renderOffer(base){
+    var o = offerCalc();
+    var pctVal = o.A > 0 ? (o.B - o.A)/o.A*100 : 0;
+    $("orPct").textContent = (pctVal >= 0 ? "+" : "") + pctVal.toFixed(1) + "%";
+
+    var bigEl = $("orBig");
+    bigEl.textContent = (o.net1y >= 0 ? "+" : "") + fmtWon(o.net1y);
+    bigEl.className = "or-big " + (o.net1y >= 0 ? "up" : "down");
+
+    var sub;
+    if (o.B === o.A) sub = "제안 연봉이 지금과 같아요. 숫자를 바꿔 보세요.";
+    else if (o.monthlyGain > 0) sub = "제안 연봉 " + fmtMan(o.B) + "원이면 월 실수령이 " + comma(o.monthlyGain) + "원 늘어요.";
+    else if (o.monthlyGain === 0) sub = "제안 연봉 " + fmtMan(o.B) + "원이면 월 실수령은 그대로예요.";
+    else sub = "제안 연봉이 낮아 월 실수령이 " + comma(Math.abs(o.monthlyGain)) + "원 줄어요.";
+    $("orSub").textContent = sub;
+
+    var list = "";
+    list += '<div><span>연 실수령 차이</span><b>' + (o.annualGain>=0?"+":"") + fmtWon(o.annualGain) + "</b></div>";
+    if (o.bonusLoss > 0) list += '<div class="minus"><span>포기하는 성과급</span><b>-' + fmtWon(o.bonusLoss) + "</b></div>";
+    if (o.leavePay > 0) list += '<div class="minus"><span>사라지는 연차수당 ' + state.leave + "일</span><b>-" + fmtWon(o.leavePay) + "</b></div>";
+    if (o.probLoss > 0) list += '<div class="minus"><span>수습 ' + state.prob + "개월 감액</span><b>-" + fmtWon(o.probLoss) + "</b></div>";
+    if (o.loss > 0) list += "<div><span>손실 합계</span><b>-" + fmtWon(o.loss) + "</b></div>";
+    if (o.loss > 0 && isFinite(o.payback)) list += "<div><span>손실 회수 기간</span><b>" + (o.payback >= 12 ? (o.payback/12).toFixed(1) + "년" : Math.ceil(o.payback) + "개월") + "</b></div>";
+    if (o.breakEven) list += "<div><span>손익분기 연봉</span><b>" + fmtMan(o.breakEven) + "원</b></div>";
+    $("orList").innerHTML = list;
+
+    var tips = [];
+    if (o.B === o.A) {
+      tips.push({html:"제안 연봉을 지금보다 높게 넣으면 <b>손익분기 연봉</b>과 1년 손익이 여기에 나와요."});
+    }
+    if (o.loss === 0 && o.annualGain > 0) {
+      tips.push({hot:true, html:"성과급·연차 손실이 없으면 <b>첫 달부터 이득</b>이에요. 1년에 <b>" + fmtWon(o.annualGain) + "</b> 더 받습니다."});
+    }
+    if (o.breakEven && o.B < o.breakEven) {
+      var need = o.breakEven - o.B;
+      tips.push({hot:true, html:"지금 제안은 <b>손익분기보다 " + fmtWon(need) + " 낮아요</b>. 1년 안에 손실을 다 못 메웁니다. <b>" + fmtMan(o.breakEven) + "원</b> 이상을 요구하거나, 성과급 지급일 이후로 이직 시점을 미루는 편이 유리해요."});
+    } else if (o.breakEven && o.B > 0 && o.B !== o.A) {
+      tips.push({hot:true, html:"1년 안에 손실을 메우고 <b>" + fmtWon(Math.max(0,o.net1y)) + " 남습니다</b>. 장기 근속이 목표가 아니라면 합리적인 제안이에요."});
+    }
+    if (o.breakEven === null) {
+      tips.push({hot:true, html:"연봉을 3배로 올려도 1년 손실을 못 메우는 조건이에요. 손실 항목(성과급·수습)을 다시 확인해 보세요."});
+    }
+    if (o.loss > 0) tips.push({html:"성과급은 <b>지급일 이후</b>에 이직하면 받을 수 있어요. 지급 예정일이 가깝다면 그만큼 손실이 사라집니다."});
+    tips.push({html:"퇴직금은 이직할 때 정산받으니 손실이 아니에요. 다만 1년을 못 채우고 또 옮기면 그 기간 퇴직금이 사라집니다."});
+    tips.push({html:"연차수당은 회사 취업규칙에 따라 <b>소멸</b>될 수도, 지급될 수도 있어요. 인사팀에 먼저 확인하세요."});
+
+    var h = "";
+    tips.slice(0,4).forEach(function(t){
+      h += '<li' + (t.hot ? ' class="hot"' : '') + '><span class="ic">' + (t.hot ? "!" : "·") + "</span><span>" + t.html + "</span></li>";
+    });
+    $("orTips").innerHTML = h;
+  }
+
+  function renderTarget(){
+    var target = state.target * 10000;
+    var need = salaryForNet(target, state.dep, state.kids, state.meal);
+    var needNet = calculate(need, state.dep, state.kids, state.meal, empRate());
+    var gap = need - state.sal * 10000;
+    var out = "월 <b>" + comma(state.target) + "만원</b>을 받으려면 연봉 <b style='color:var(--brand);font-size:15px'>"
+      + fmtMan(need) + "원</b>이 필요해요. (월 " + comma(needNet.monthlyNet) + "원)";
+    if (gap > 0) out += "<br>지금 연봉보다 <b>" + fmtMan(gap) + "원</b> 높아요 — 인상률 " + ((gap/(state.sal*10000||1))*100).toFixed(1) + "%.";
+    else if (gap < 0) out += "<br>지금 연봉보다 <b>" + fmtMan(-gap) + "원</b> 낮아도 되는 조건이에요.";
+    $("targetOut").innerHTML = out;
+  }
+
+  function renderTable(){
+    var rows = "", mine = state.sal;
+    for (var man = 2000; man <= 10000; man += 100){
+      var r = calculate(man*10000, state.dep, state.kids, state.meal, empRate());
+      var isMe = Math.abs(man - mine) < 50;
+      rows += '<tr' + (isMe ? ' class="me"' : "") + "><td>" + comma(man) + "만</td><td>"
+        + comma(r.monthlyNet) + "</td><td>" + comma(r.annualNet) + "</td></tr>";
+    }
+    $("tblBody").innerHTML = rows;
+    var el = $("tblBody").querySelector("tr.me");
+    if (el && el.scrollIntoView) {
+      var wrap = el.closest(".tblwrap");
+      if (wrap) wrap.scrollTop = Math.max(0, el.offsetTop - wrap.offsetTop - 120);
+    }
+  }
+
+  /* ---------- 공유 카드 ---------- */
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+  function fitFont(ctx, text, maxW, size, weight){
+    var s = size;
+    ctx.font = weight + " " + s + "px " + FONT;
+    while (s > 12 && ctx.measureText(text).width > maxW) { s -= 1; ctx.font = weight + " " + s + "px " + FONT; }
+    return s;
+  }
+  function drawCard(r){
+    var cv = $("shareCanvas"), W = 1080, H = 1350;
+    cv.width = W; cv.height = H;
+    var ctx = cv.getContext("2d");
+    ctx.clearRect(0,0,W,H);
+
+    var g = ctx.createLinearGradient(0,0,W,H);
+    g.addColorStop(0,"#0b1c22"); g.addColorStop(.55,"#123f3a"); g.addColorStop(1,"#0a1a20");
+    ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    function glow(x,y,rad,c){
+      var rg = ctx.createRadialGradient(x,y,0,x,y,rad);
+      rg.addColorStop(0,c); rg.addColorStop(1,"rgba(0,0,0,0)");
+      ctx.fillStyle = rg; ctx.fillRect(0,0,W,H);
+    }
+    glow(900,170,440,"rgba(16,185,129,.38)");
+    glow(140,1220,420,"rgba(59,130,246,.22)");
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(255,255,255,.58)";
+    ctx.font = "800 30px " + FONT;
+    ctx.fillText("2027년 연봉 실수령액", 76, 118);
+    ctx.fillStyle = "rgba(142,240,196,.92)";
+    ctx.font = "800 26px " + FONT;
+    ctx.textAlign = "right";
+    ctx.fillText("연봉 실수령 계산기", 1004, 118);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(255,255,255,.18)";
+    ctx.fillRect(76, 150, 928, 2);
+
+    ctx.fillStyle = "rgba(255,255,255,.62)";
+    ctx.font = "800 34px " + FONT;
+    ctx.fillText("세전 " + fmtWon(r.grossInput) + " · 월 실수령", 76, 232);
+
+    var bigTxt = fmtWon(r.monthlyNet);
+    var size = fitFont(ctx, bigTxt, 928, 130, "900");
+    var tg = ctx.createLinearGradient(76, 260, 900, 400);
+    tg.addColorStop(0,"#c9fff2"); tg.addColorStop(.62,"#8ef0c4"); tg.addColorStop(1,"#ffe6bf");
+    ctx.fillStyle = tg;
+    ctx.font = "900 " + size + "px " + FONT;
+    ctx.fillText(bigTxt, 76, 372);
+
+    var bwTxt = "1년 " + fmtWon(r.annualNet) + " · 공제율 " + (r.effRate*100).toFixed(1) + "%";
+    ctx.font = "800 30px " + FONT;
+    var bw = Math.min(928, ctx.measureText(bwTxt).width + 64);
+    ctx.fillStyle = "rgba(16,185,129,.20)";
+    roundRect(ctx, 76, 412, bw, 62, 31); ctx.fill();
+    ctx.fillStyle = "#8ef0c4";
+    ctx.fillText(bwTxt, 76 + 32, 453);
+
+    var cells = [
+      ["4대보험(월)", comma(r.premiums.total) + "원"],
+      ["소득세(월)", comma(Math.floor((r.incomeTax + r.localTax)/12)) + "원"],
+      ["국민연금", "10%"]
+    ];
+    var cw = (928 - 24) / 3;
+    cells.forEach(function(c, i){
+      var x = 76 + i * (cw + 12);
+      ctx.fillStyle = "rgba(255,255,255,.075)";
+      roundRect(ctx, x, 512, cw, 132, 24); ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,.10)"; ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = "rgba(255,255,255,.52)"; ctx.font = "800 22px " + FONT;
+      ctx.fillText(c[0], x + 24, 556);
+      var vs = fitFont(ctx, c[1], cw - 48, 36, "900");
+      ctx.fillStyle = "#fff"; ctx.font = "900 " + vs + "px " + FONT;
+      ctx.fillText(c[1], x + 24, 612);
+    });
+
+    /* 이직 박스 */
+    var o = offerCalc();
+    var hasOffer = o.B > 0 && o.B !== o.A;
+    ctx.fillStyle = "rgba(255,255,255,.97)";
+    roundRect(ctx, 76, 682, 928, hasOffer ? 330 : 260, 34); ctx.fill();
+
+    ctx.fillStyle = "#8794a8"; ctx.font = "800 26px " + FONT;
+    ctx.fillText(hasOffer ? ("이직 제안 " + fmtWon(o.B) + " → 1년 손익") : "연봉별 실수령표", 116, 740);
+
+    if (hasOffer) {
+      var head = (o.net1y >= 0 ? "+" : "") + fmtWon(o.net1y);
+      var hs = fitFont(ctx, head, 848, 62, "900");
+      ctx.fillStyle = o.net1y >= 0 ? "#0b8a63" : "#c2410c";
+      ctx.font = "900 " + hs + "px " + FONT;
+      ctx.fillText(head, 116, 818);
+
+      var subline = "월 실수령 " + (o.monthlyGain >= 0 ? "+" : "") + comma(o.monthlyGain) + "원";
+      if (o.loss > 0) subline += " · 손실 " + fmtWon(o.loss);
+      if (o.breakEven) subline += " · 손익분기 " + fmtMan(o.breakEven) + "원";
+      var ss = fitFont(ctx, subline, 848, 30, "800");
+      ctx.fillStyle = "#1d4ed8"; ctx.font = "800 " + ss + "px " + FONT;
+      ctx.fillText(subline, 116, 872);
+
+      var rows = [["연 실수령 차이", (o.annualGain>=0?"+":"") + fmtWon(o.annualGain)]];
+      if (o.bonusLoss) rows.push(["포기한 성과급", "-" + fmtWon(o.bonusLoss)]);
+      if (o.leavePay) rows.push(["사라진 연차수당", "-" + fmtWon(o.leavePay)]);
+      if (o.probLoss) rows.push(["수습 감액", "-" + fmtWon(o.probLoss)]);
+      rows.slice(0,3).forEach(function(row, i){
+        var y = 916 + i*38;
+        ctx.fillStyle = "#8794a8"; ctx.font = "800 24px " + FONT;
+        ctx.fillText(row[0], 116, y);
+        ctx.fillStyle = "#0d1526"; ctx.font = "900 24px " + FONT;
+        ctx.textAlign = "right"; ctx.fillText(row[1], 964, y); ctx.textAlign = "left";
+      });
+    } else {
+      var pairs = [[3000, "3,000만"], [5000, "5,000만"], [7000, "7,000만"]];
+      var maxMan = 7000;
+      pairs.forEach(function(p, i){
+        var rr = calculate(p[0]*10000, state.dep, state.kids, state.meal, empRate());
+        var y = 800 + i*48;
+        ctx.fillStyle = "#8794a8"; ctx.font = "800 26px " + FONT;
+        ctx.fillText(p[1] + " 연봉", 116, y);
+        ctx.fillStyle = "#0d1526"; ctx.font = "900 30px " + FONT;
+        ctx.textAlign = "right";
+        ctx.fillText(fmtWon(rr.monthlyNet), 964, y);
+        ctx.textAlign = "left";
+      });
+    }
+
+    ctx.fillStyle = "rgba(255,255,255,.9)"; ctx.font = "900 30px " + FONT;
+    ctx.fillText(hasOffer ? "이직, 연봉만 보고 정하지 마세요" : "2027년 4대보험·소득세 반영", 76, 1080);
+    ctx.fillStyle = "rgba(255,255,255,.52)"; ctx.font = "700 24px " + FONT;
+    ctx.fillText("국민연금 10% · 건강보험 7.19% · 장기요양 0.9994% · 부양 " + Math.max(1,state.dep) + "명", 76, 1124);
+
+    ctx.fillStyle = "rgba(255,255,255,.16)";
+    ctx.fillRect(76, 1168, 928, 2);
+    ctx.fillStyle = "rgba(255,255,255,.58)"; ctx.font = "700 24px " + FONT;
+    var leftFoot = "2027년 기준 · 2026.12";
+    ctx.fillText(leftFoot, 76, 1218);
+    var lfw = ctx.measureText(leftFoot).width;
+    var url2 = "qnrtjd96.github.io/salary-2027";
+    var us = fitFont(ctx, url2, Math.max(180, 928 - lfw - 48), 30, "900");
+    ctx.fillStyle = "rgba(255,255,255,.95)"; ctx.font = "900 " + us + "px " + FONT;
+    ctx.textAlign = "right";
+    ctx.fillText(url2, 1004, 1218);
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(255,255,255,.40)"; ctx.font = "800 24px " + FONT;
+    ctx.fillText("AI 10만원 실험실 · 실험 3호", 76, 1282);
+    ctx.textAlign = "right";
+    ctx.fillText("무료 · 설치 없음", 1004, 1282);
+  }
+
+  /* ---------- 입력 연결 ---------- */
+  function setInputs(){
+    $("sal").value = comma(state.sal);
+    $("offer").value = comma(state.offer);
+    $("bonus").value = comma(state.bonus);
+    $("leave").value = comma(state.leave);
+    $("prob").value = comma(state.prob);
+    $("probRate").value = comma(state.probRate);
+    $("target").value = comma(state.target);
+    $("meal").checked = state.meal;
+    $("emp").checked = state.emp;
+    document.querySelectorAll('input[name="dep"]').forEach(function(el){ el.checked = Number(el.value) === state.dep; });
+    document.querySelectorAll('input[name="kids"]').forEach(function(el){ el.checked = Number(el.value) === state.kids; });
+    document.querySelectorAll("#salPresets button").forEach(function(b){ b.classList.toggle("on", Number(b.dataset.v) === state.sal); });
+  }
+
+  function bindNumber(id, key, min, max){
+    var el = $(id);
+    el.addEventListener("input", function(){
+      var n = Number(digits(el.value) || 0);
+      state[key] = clamp(n, min, max);
+      var pos = el.value.length - el.selectionStart;
+      el.value = comma(state[key]);
+      try { el.setSelectionRange(el.value.length - pos, el.value.length - pos); } catch(e){}
+      if (key === "sal"){
+        document.querySelectorAll("#salPresets button").forEach(function(x){ x.classList.toggle("on", Number(x.dataset.v) === state.sal); });
+      }
+      renderMs();
+    });
+    el.addEventListener("blur", function(){ el.value = comma(state[key]); });
+  }
+
+  function init(){
+    readParams();
+    setInputs();
+
+    document.querySelectorAll('input[name="dep"]').forEach(function(el){
+      el.addEventListener("change", function(){ state.dep = Number(el.value); renderMs(); });
+    });
+    document.querySelectorAll('input[name="kids"]').forEach(function(el){
+      el.addEventListener("change", function(){ state.kids = Number(el.value); renderMs(); });
+    });
+    $("meal").addEventListener("change", function(){ state.meal = this.checked; renderMs(); });
+    $("emp").addEventListener("change", function(){ state.emp = this.checked; renderMs(); });
+
+    document.querySelectorAll("#salPresets button").forEach(function(b){
+      b.addEventListener("click", function(){
+        state.sal = Number(b.dataset.v);
+        $("sal").value = comma(state.sal);
+        document.querySelectorAll("#salPresets button").forEach(function(x){ x.classList.toggle("on", x === b); });
+        renderMs();
+      });
+    });
+
+    bindNumber("sal", "sal", 0, 100000);
+    bindNumber("offer", "offer", 0, 100000);
+    bindNumber("bonus", "bonus", 0, 100000);
+    bindNumber("leave", "leave", 0, 999);
+    bindNumber("prob", "prob", 0, 12);
+    bindNumber("probRate", "probRate", 0, 100);
+    bindNumber("target", "target", 0, 10000);
+
+    $("copyBtn").addEventListener("click", function(){
+      var url = paramUrl();
+      function done(){ toast("링크를 복사했어요"); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(function(){ fallback(url, done); });
+      } else fallback(url, done);
+    });
+    $("dlBtn").addEventListener("click", function(){
+      var a = document.createElement("a");
+      a.download = "2027-연봉-실수령-" + state.sal + "만.png";
+      a.href = $("shareCanvas").toDataURL("image/png");
+      a.click();
+      toast("이미지를 저장했어요");
+    });
+
+    renderMs();
+
+    if (new URLSearchParams(location.search).get("card") === "1") {
+      document.body.classList.add("cardmode");
+    }
+  }
+
+  function fallback(url, done){
+    var ta = document.createElement("textarea");
+    ta.value = url; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch(e){ toast("복사가 안 됐어요. 주소를 길게 눌러 복사해 주세요"); }
+    document.body.removeChild(ta);
+  }
+  var toastTimer;
+  function toast(msg){
+    var t = $("toast");
+    t.textContent = msg; t.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 1800);
+  }
+
+  window.__calc = function(gross, dep, kids, meal, emp){
+    var r = calculate(gross, dep, kids, !!meal, emp ? RATE.employ : RATE.employOld);
+    return { monthlyNet:r.monthlyNet, annualNet:r.annualNet, incomeTax:r.incomeTax,
+             localTax:r.localTax, base:r.base, premiums:r.premiums.total,
+             effRate:r.effRate, calcTax:r.calcTax, laborCredit:r.laborCredit };
+  };
+  window.__offer = function(){
+    var o = offerCalc();
+    return { annualGain:o.annualGain, loss:o.loss, net1y:o.net1y, breakEven:o.breakEven,
+             payback:(isFinite(o.payback)?o.payback:null), monthlyGain:o.monthlyGain };
+  };
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+})();
+</script>
+</body>
+</html>
