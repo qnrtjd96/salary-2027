@@ -2,8 +2,8 @@
 <style>
 html,body{margin:0;background:#c8d1dd;font-family:sans-serif}
 #box{position:absolute;left:0;top:0;width:780px;height:945px;overflow:hidden;background:#fff}
-#inner{width:390px;transform:scale(2);transform-origin:top left}
-iframe{width:390px;border:0;display:block;background:#fff}
+#inner{position:relative;width:390px;height:3800px;transform:scale(2);transform-origin:top left}
+iframe{position:absolute;left:0;top:0;width:390px;border:0;display:block;background:#fff}
 </style></head><body>
 <div id="box"><div id="inner"><iframe id="f" src="/salary-2027/?sal=5000" height="3600" scrolling="no"></iframe></div></div>
 <script>
@@ -12,6 +12,6 @@ const src = q.get('src') || '/salary-2027/?sal=5000';
 const off = Number(q.get('off') || 0);
 const f = document.getElementById('f');
 f.src = src;
-f.addEventListener('load', () => { f.style.marginTop = (-off) + 'px'; document.title = 'ready ' + off; });
+f.addEventListener('load', () => { f.style.top = (-off) + 'px'; document.title = 'ready ' + off; });
 </script>
 </body></html>
