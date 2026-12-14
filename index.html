@@ -681,7 +681,7 @@ body.cardmode #cardWrap{display:block}
       if (calculate(mid, dep, kids, meal, empRate()).monthlyNet >= targetMonthly) hi = mid;
       else lo = mid;
     }
-    return Math.round(hi/10000)*10000;
+    return Math.ceil(hi/10000)*10000;
   }
 
   /* ---------- 이직 손익 ---------- */
@@ -789,7 +789,7 @@ body.cardmode #cardWrap{display:block}
   function renderOffer(base){
     var o = offerCalc();
     var pctVal = o.A > 0 ? (o.B - o.A)/o.A*100 : 0;
-    $("orPct").textContent = (pctVal >= 0 ? "+" : "") + pctVal.toFixed(1) + "%";
+    $("orPct").textContent = "연봉 " + (pctVal >= 0 ? "+" : "") + pctVal.toFixed(1) + "%";
 
     var bigEl = $("orBig");
     bigEl.textContent = (o.net1y >= 0 ? "+" : "") + fmtWon(o.net1y);
@@ -822,7 +822,7 @@ body.cardmode #cardWrap{display:block}
     if (o.breakEven && o.B < o.breakEven) {
       var need = o.breakEven - o.B;
       tips.push({hot:true, html:"지금 제안은 <b>손익분기보다 " + fmtWon(need) + " 낮아요</b>. 1년 안에 손실을 다 못 메웁니다. <b>" + fmtMan(o.breakEven) + "원</b> 이상을 요구하거나, 성과급 지급일 이후로 이직 시점을 미루는 편이 유리해요."});
-    } else if (o.breakEven && o.B > 0 && o.B !== o.A) {
+    } else if (o.breakEven && o.B > 0 && o.B !== o.A && o.loss > 0) {
       tips.push({hot:true, html:"1년 안에 손실을 메우고 <b>" + fmtWon(Math.max(0,o.net1y)) + " 남습니다</b>. 장기 근속이 목표가 아니라면 합리적인 제안이에요."});
     }
     if (o.breakEven === null) {
