@@ -6,6 +6,9 @@
 - 라이브: <https://qnrtjd96.github.io/salary-2027/>
 - 1호(자매 도구): [2027 연차·황금연휴 계산기](https://qnrtjd96.github.io/yeonyu-2027/)
 - 2호(자매 도구): [2026 연말정산 카드 황금비율 계산기](https://qnrtjd96.github.io/card-tax-2026/)
+- 4호(자매 도구): [2027 연차수당·퇴직금 계산기](https://qnrtjd96.github.io/leave-pay-2027/)
+- 검은망고: <https://www.mangomarket.ai.kr/service/salary-2027>
+- 드림보트: <https://dreamboat.kr/u/ai10k_lab/p/2027-%EC%97%B0%EB%B4%89-%EC%8B%A4%EC%88%98%EB%A0%B9%EC%95%A1-%EA%B3%84%EC%82%B0%EA%B8%B0>
 
 ## 무엇을 계산하나
 
