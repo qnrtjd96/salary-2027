@@ -9,6 +9,7 @@
 - 4호(자매 도구): [2027 연차수당·퇴직금 계산기](https://qnrtjd96.github.io/leave-pay-2027/)
 - 검은망고: <https://www.mangomarket.ai.kr/service/salary-2027>
 - 드림보트: <https://dreamboat.kr/u/ai10k_lab/p/2027-%EC%97%B0%EB%B4%89-%EC%8B%A4%EC%88%98%EB%A0%B9%EC%95%A1-%EA%B3%84%EC%82%B0%EA%B8%B0>
+- 자체 유료 자료(크몽): [2027 연봉협상 3장 스크립트 + 이직 손익 시트 — 5,000원](https://kmong.com/gig/917045) (이직 손익 결과 카드·하단 CTA에서 연결)
 
 ## 무엇을 계산하나
 
