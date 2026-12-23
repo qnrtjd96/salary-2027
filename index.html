@@ -406,7 +406,7 @@ body.cardmode #cardWrap{display:block}
   <div class="offer-grid">
     <div class="field" style="margin-bottom:0">
       <label for="offer">제안 연봉 <span class="hint">만원</span></label>
-      <div class="inbox sm"><input id="offer" inputmode="numeric" value="5,500" aria-label="제안 연봉(만원)" /><span class="unit">만원</span></div>
+      <div class="inbox sm"><input id="offer" inputmode="numeric" value="" placeholder="예: 5,500" aria-label="제안 연봉(만원)" /><span class="unit">만원</span></div>
     </div>
     <div class="field" style="margin-bottom:0">
       <label for="bonus">포기하는 성과급 <span class="hint">만원 · 세전</span></label>
@@ -434,9 +434,9 @@ body.cardmode #cardWrap{display:block}
   </details>
 
   <div class="offer-result">
-    <div class="or-head"><span>1년 뒤 통장 차이</span><span id="orPct">+10.0%</span></div>
-    <div class="or-big up" id="orBig">+1,452,000원</div>
-    <div class="or-sub" id="orSub">제안 연봉 5,500만원이면 월 실수령이 12만원 늘어요.</div>
+    <div class="or-head"><span>1년 뒤 통장 차이</span><span id="orPct">제안 연봉 입력 전</span></div>
+    <div class="or-big" id="orBig">—</div>
+    <div class="or-sub" id="orSub">3번 '제안 연봉'에 오퍼 금액(세전)을 입력하면 이직 손익이 나와요.</div>
     <div class="or-list" id="orList"></div>
     <ul class="tips" id="orTips"></ul>
     <a class="kmong-cta" href="https://kmong.com/gig/917045" target="_blank" rel="noopener noreferrer">
@@ -751,7 +751,7 @@ body.cardmode #cardWrap{display:block}
 
   /* ---------- 상태 ---------- */
   var state = { sal:5000, dep:1, kids:0, meal:false, emp:true,
-                offer:5500, bonus:0, leave:0, prob:0, probRate:90, target:400, tblAll:false };
+                offer:0, bonus:0, leave:0, prob:0, probRate:90, target:400, tblAll:false };
 
   function empRate(){ return state.emp ? RATE.employ : RATE.employOld; }
 
@@ -777,7 +777,7 @@ body.cardmode #cardWrap{display:block}
   function paramUrl(){
     return location.origin + location.pathname + "?sal=" + state.sal + "&dep=" + state.dep
       + "&kids=" + state.kids + "&meal=" + (state.meal?1:0) + "&emp=" + (state.emp?1:0)
-      + (state.offer !== 5500 ? "&of=" + state.offer : "")
+      + (state.offer ? "&of=" + state.offer : "")
       + (state.bonus ? "&bn=" + state.bonus : "")
       + (state.leave ? "&lv=" + state.leave : "")
       + (state.prob ? "&pb=" + state.prob + "&pr=" + state.probRate : "");
@@ -920,6 +920,16 @@ body.cardmode #cardWrap{display:block}
       emptyEl.textContent = "—";
       emptyEl.className = "or-big";
       $("orSub").textContent = "1번 '내 연봉'에 세전 연봉을 입력하면 이직 손익을 계산해 드려요.";
+      $("orList").innerHTML = "";
+      $("orTips").innerHTML = "";
+      return;
+    }
+    if (o.B <= 0) {
+      $("orPct").textContent = "제안 연봉 입력 전";
+      var preEl = $("orBig");
+      preEl.textContent = "—";
+      preEl.className = "or-big";
+      $("orSub").textContent = "3번 '제안 연봉'에 오퍼 금액(세전)을 입력하면 이직 손익이 나와요.";
       $("orList").innerHTML = "";
       $("orTips").innerHTML = "";
       return;
@@ -1172,7 +1182,7 @@ body.cardmode #cardWrap{display:block}
   /* ---------- 입력 연결 ---------- */
   function setInputs(){
     $("sal").value = comma(state.sal);
-    $("offer").value = comma(state.offer);
+    $("offer").value = state.offer > 0 ? comma(state.offer) : "";
     $("bonus").value = comma(state.bonus);
     $("leave").value = comma(state.leave);
     $("prob").value = comma(state.prob);
@@ -1188,7 +1198,14 @@ body.cardmode #cardWrap{display:block}
   function bindNumber(id, key, min, max){
     var el = $(id);
     el.addEventListener("input", function(){
-      var n = Number(digits(el.value) || 0);
+      var raw = digits(el.value);
+      if (key === "offer" && raw === ""){
+        state.offer = 0;
+        el.value = "";
+        renderMs();
+        return;
+      }
+      var n = Number(raw || 0);
       state[key] = clamp(n, min, max);
       var pos = el.value.length - el.selectionStart;
       el.value = comma(state[key]);
@@ -1198,7 +1215,7 @@ body.cardmode #cardWrap{display:block}
       }
       renderMs();
     });
-    el.addEventListener("blur", function(){ el.value = comma(state[key]); });
+    el.addEventListener("blur", function(){ el.value = (key === "offer" && state.offer <= 0) ? "" : comma(state[key]); });
   }
 
   function init(){
