@@ -409,14 +409,14 @@ body.cardmode #cardWrap{display:block}
       <div class="inbox sm"><input id="offer" inputmode="numeric" value="5,500" aria-label="제안 연봉(만원)" /><span class="unit">만원</span></div>
     </div>
     <div class="field" style="margin-bottom:0">
-      <label for="bonus">포기하는 성과급 <span class="hint">만원</span></label>
-      <div class="inbox sm"><input id="bonus" inputmode="numeric" value="0" aria-label="이직으로 포기하는 성과급(만원)" /><span class="unit">만원</span></div>
+      <label for="bonus">포기하는 성과급 <span class="hint">만원 · 세전</span></label>
+      <div class="inbox sm"><input id="bonus" inputmode="numeric" value="0" aria-label="이직으로 포기하는 성과급(세전, 만원)" /><span class="unit">만원</span></div>
     </div>
   </div>
 
   <details class="more" id="offerMore">
     <summary>연차·수습까지 넣기</summary>
-    <div class="note">회사를 옮기면 남은 연차는 대부분 사라지고, 수습기간에는 급여가 깎이는 경우가 많습니다.</div>
+    <div class="note">회사를 옮기면 남은 연차는 대부분 사라지고, 수습기간에는 급여가 깎이는 경우가 많습니다. 성과급·연차수당은 세전으로 넣으면 지금 연봉의 실수령 비율로 세후 환산해 손실에 반영해요.</div>
     <div class="offer-grid">
       <div class="field" style="margin-bottom:12px">
         <label for="leave">남은 연차 <span class="hint">일</span></label>
@@ -564,7 +564,7 @@ body.cardmode #cardWrap{display:block}
   <ul>
     <li>연봉을 12로 나눈 금액을 매월 같은 보수로 보고 1년 평균을 계산합니다. 실제로는 간이세액표로 매월 떼고 연말정산에서 정산하므로, 월별 입금액은 이 숫자와 조금 다를 수 있습니다.</li>
     <li>연금계좌·보장성보험·의료비·월세·기부금 세액공제, 중소기업 취업자 감면, 성과급·상여 지급 시점, 주휴·수당 구성은 반영하지 않습니다. 회사 급여명세서와 홈택스 연말정산 결과가 우선입니다.</li>
-    <li>이직 손익의 연차수당은 통상임금(월급÷209×8) 가정, 성과급은 전액 상실 가정입니다. 퇴직금은 이직 시 정산되므로 손실로 넣지 않았습니다. 세무·노무 자문이 아닙니다.</li>
+    <li>이직 손익의 연차수당은 통상임금(월급÷209×8) 가정, 성과급은 전액 상실 가정입니다. 성과급·연차수당 손실은 지금 연봉의 실수령 비율로 세후 환산해 반영했습니다. 퇴직금은 이직 시 정산되므로 손실로 넣지 않았습니다. 세무·노무 자문이 아닙니다.</li>
   </ul>
   <div class="brandmark"><span class="pill">AI 10만원 실험실</span> 실험 3호 · 운영비 0원 · 광고 배너 없음</div>
   <div class="brandmark" style="margin-top:6px">이 페이지에는 쿠팡 파트너스 등 제휴 링크나 자체 디지털 상품이 포함될 수 있으며, 링크를 통한 구매 시 수수료를 받을 수 있습니다. 계산 결과에는 영향을 주지 않습니다.</div>
@@ -803,9 +803,12 @@ body.cardmode #cardWrap{display:block}
     var annualGain = nb.annualNet - na.annualNet;
     var monthlyGain = Math.floor(annualGain / 12);
 
-    var leavePay = state.leave * (A/12/209*8);       // 통상임금 1일 × 남은 연차
-    var bonusLoss = state.bonus * 10000;
+    // 손실 항목은 모두 세후(실수령) 기준으로 맞춘다: 수습 감액은 새 연봉의 실수령 비율,
+    // 성과급·연차수당(세전 입력)은 지금 연봉의 실수령 비율로 환산.
+    var netRatioA = A > 0 ? na.annualNet / A : 1;
     var netRatio = B > 0 ? nb.annualNet / B : 0;
+    var leavePay = state.leave * (A/12/209*8) * netRatioA;   // 통상임금 1일 × 남은 연차 (세후 환산)
+    var bonusLoss = state.bonus * 10000 * netRatioA;          // 포기하는 성과급 (세후 환산)
     var probLoss = state.prob * (B/12) * (1 - state.probRate/100) * netRatio;
 
     var loss = leavePay + bonusLoss + probLoss;
@@ -937,8 +940,8 @@ body.cardmode #cardWrap{display:block}
 
     var list = "";
     list += '<div><span>연 실수령 차이 <small style="color:var(--ink3);font-weight:700">(손실 반영 전)</small></span><b>' + (o.annualGain>=0?"+":"") + fmtWon(o.annualGain) + "</b></div>";
-    if (o.bonusLoss > 0) list += '<div class="minus"><span>포기하는 성과급</span><b>-' + fmtWon(o.bonusLoss) + "</b></div>";
-    if (o.leavePay > 0) list += '<div class="minus"><span>사라지는 연차수당 ' + state.leave + "일</span><b>-" + fmtWon(o.leavePay) + "</b></div>";
+    if (o.bonusLoss > 0) list += '<div class="minus"><span>포기하는 성과급 <small style="color:var(--ink3);font-weight:700">(세후 환산)</small></span><b>-' + fmtWon(o.bonusLoss) + "</b></div>";
+    if (o.leavePay > 0) list += '<div class="minus"><span>사라지는 연차수당 ' + state.leave + "일 <small style=\"color:var(--ink3);font-weight:700\">(세후 환산)</small></span><b>-" + fmtWon(o.leavePay) + "</b></div>";
     if (o.probLoss > 0) list += '<div class="minus"><span>수습 ' + state.prob + "개월 감액</span><b>-" + fmtWon(o.probLoss) + "</b></div>";
     if (o.loss > 0) list += "<div><span>손실 합계</span><b>-" + fmtWon(o.loss) + "</b></div>";
     if (o.loss > 0 && isFinite(o.payback)) list += "<div><span>손실 회수 기간</span><b>" + (o.payback >= 12 ? (o.payback/12).toFixed(1) + "년" : Math.ceil(o.payback) + "개월") + "</b></div>";
