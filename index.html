@@ -108,6 +108,13 @@ section{margin-top:14px}
 @media (max-width:400px){.presets{gap:5px}.presets button{padding:5px 7px;font-size:11px}}
 .presets button:hover{border-color:#c9d5ea;color:var(--ink)}
 .presets button.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.sal-hint{font-size:11.5px;color:var(--ink3);margin:7px 0 0;line-height:1.5;letter-spacing:-.01em}
+.sal-hint b{color:var(--ink2);font-weight:800}
+.inbox.bad{border-color:#e28a4a;background:#fff8f1}
+.inbox.bad:focus-within{border-color:#d9772b;box-shadow:0 0 0 4px rgba(217,119,43,.12)}
+.sal-warn{display:none;margin-top:8px;padding:10px 12px;border-radius:12px;background:#fff4e8;border:1px solid #ffd3ad;color:#8a4210;font-size:12px;font-weight:700;line-height:1.55;letter-spacing:-.01em}
+.sal-warn.show{display:block}
+.sal-warn b{font-weight:850;color:#7a3607}
 
 .segs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .segs.two{grid-template-columns:repeat(2,1fr)}
@@ -314,11 +321,13 @@ body.cardmode #cardWrap{display:block}
   </div>
 
   <div class="field">
-    <label for="sal">세전 연봉 <span class="hint">비과세 제외 · 계약서 연봉</span></label>
-    <div class="inbox">
-      <input id="sal" inputmode="numeric" value="5,000" aria-label="세전 연봉(만원)" />
+    <label for="sal">세전 연봉 <span class="hint">만원 단위 입력 · 계약서 연봉</span></label>
+    <div class="inbox" id="salBox">
+      <input id="sal" inputmode="numeric" value="5,000" placeholder="예: 5,000" aria-label="세전 연봉(만원 단위)" />
       <span class="unit">만원</span>
     </div>
+    <div class="sal-warn" id="salWarn" role="alert"></div>
+    <div class="sal-hint">만원 단위로 입력해요 — 연봉 5,000만원은 <b>5,000</b> (원 단위 50,000,000 아님)</div>
     <div class="presets" id="salPresets">
       <button data-v="3000">3,000</button>
       <button data-v="4000">4,000</button>
@@ -456,11 +465,11 @@ body.cardmode #cardWrap{display:block}
   <div class="field" style="margin-bottom:6px">
     <label for="target">받고 싶은 월 실수령 <span class="hint">만원</span></label>
     <div class="inbox">
-      <input id="target" inputmode="numeric" value="400" aria-label="목표 월 실수령(만원)" />
+      <input id="target" inputmode="numeric" value="" placeholder="예: 400" aria-label="목표 월 실수령(만원)" />
       <span class="unit">만원</span>
     </div>
   </div>
-  <div id="targetOut" style="font-size:13px;color:var(--ink2);margin-top:10px">—</div>
+  <div id="targetOut" style="font-size:13px;color:var(--ink2);margin-top:10px">받고 싶은 월 실수령액(세후, 만원)을 입력하면 필요한 세전 연봉이 나와요.</div>
 </section>
 
 <!-- 5. 표 -->
@@ -751,7 +760,7 @@ body.cardmode #cardWrap{display:block}
 
   /* ---------- 상태 ---------- */
   var state = { sal:5000, dep:1, kids:0, meal:false, emp:true,
-                offer:0, bonus:0, leave:0, prob:0, probRate:90, target:400, tblAll:false };
+                offer:0, bonus:0, leave:0, prob:0, probRate:90, target:0, tblAll:false };
 
   function empRate(){ return state.emp ? RATE.employ : RATE.employOld; }
 
@@ -780,7 +789,8 @@ body.cardmode #cardWrap{display:block}
       + (state.offer ? "&of=" + state.offer : "")
       + (state.bonus ? "&bn=" + state.bonus : "")
       + (state.leave ? "&lv=" + state.leave : "")
-      + (state.prob ? "&pb=" + state.prob + "&pr=" + state.probRate : "");
+      + (state.prob ? "&pb=" + state.prob + "&pr=" + state.probRate : "")
+      + (state.target ? "&tg=" + state.target : "");
   }
 
   /* ---------- 역산 ---------- */
@@ -987,6 +997,10 @@ body.cardmode #cardWrap{display:block}
   }
 
   function renderTarget(){
+    if (state.target <= 0) {
+      $("targetOut").innerHTML = "받고 싶은 월 실수령액(세후, 만원)을 입력하면 필요한 세전 연봉이 나와요.";
+      return;
+    }
     var target = state.target * 10000;
     var need = salaryForNet(target, state.dep, state.kids, state.meal);
     var needNet = calculate(need, state.dep, state.kids, state.meal, empRate());
@@ -1187,7 +1201,7 @@ body.cardmode #cardWrap{display:block}
     $("leave").value = comma(state.leave);
     $("prob").value = comma(state.prob);
     $("probRate").value = comma(state.probRate);
-    $("target").value = comma(state.target);
+    $("target").value = state.target > 0 ? comma(state.target) : "";
     $("meal").checked = state.meal;
     $("emp").checked = state.emp;
     document.querySelectorAll('input[name="dep"]').forEach(function(el){ el.checked = Number(el.value) === state.dep; });
@@ -1195,17 +1209,39 @@ body.cardmode #cardWrap{display:block}
     document.querySelectorAll("#salPresets button").forEach(function(b){ b.classList.toggle("on", Number(b.dataset.v) === state.sal); });
   }
 
+  function setSalWarn(raw){
+    var box = $("salBox"), warn = $("salWarn");
+    if (!warn) return;
+    if (raw >= 100000) {
+      var man = Math.round(raw / 10000);
+      warn.innerHTML = "<b>원 단위로 입력한 것 같아요.</b> 만원 단위로 <b>" + comma(man) + "</b>을 입력해 주세요. (" + comma(raw) + "원 = 연봉 " + comma(man) + "만원)<br>입력한 값은 아직 계산에 반영하지 않았어요.";
+      warn.classList.add("show");
+      if (box) box.classList.add("bad");
+    } else {
+      warn.innerHTML = "";
+      warn.classList.remove("show");
+      if (box) box.classList.remove("bad");
+    }
+  }
+
   function bindNumber(id, key, min, max){
     var el = $(id);
     el.addEventListener("input", function(){
       var raw = digits(el.value);
-      if (key === "offer" && raw === ""){
-        state.offer = 0;
+      if ((key === "offer" || key === "target") && raw === ""){
+        state[key] = 0;
         el.value = "";
         renderMs();
         return;
       }
       var n = Number(raw || 0);
+      if (key === "sal" && n >= 100000){
+        /* 원 단위 오입력 가드: 계산 상태는 그대로 두고 경고만 표시 */
+        setSalWarn(n);
+        el.value = comma(n);
+        return;
+      }
+      if (key === "sal") setSalWarn(n);
       state[key] = clamp(n, min, max);
       var pos = el.value.length - el.selectionStart;
       el.value = comma(state[key]);
@@ -1215,7 +1251,10 @@ body.cardmode #cardWrap{display:block}
       }
       renderMs();
     });
-    el.addEventListener("blur", function(){ el.value = (key === "offer" && state.offer <= 0) ? "" : comma(state[key]); });
+    el.addEventListener("blur", function(){
+      if (key === "sal" && digits(el.value) !== "" && Number(digits(el.value)) >= 100000) return;
+      el.value = ((key === "offer" && state.offer <= 0) || (key === "target" && state.target <= 0)) ? "" : comma(state[key]);
+    });
   }
 
   function init(){
@@ -1235,6 +1274,7 @@ body.cardmode #cardWrap{display:block}
       b.addEventListener("click", function(){
         state.sal = Number(b.dataset.v);
         $("sal").value = comma(state.sal);
+        setSalWarn(0);
         document.querySelectorAll("#salPresets button").forEach(function(x){ x.classList.toggle("on", x === b); });
         renderMs();
       });
