@@ -3,7 +3,7 @@
 """2027 연봉 실수령액 계산기 — 참조 구현 검증 테스트"""
 import sys
 from reference_calc import (net_salary, premiums, calc_tax, earned_deduction,
-                            labor_tax_credit, child_credit, BRACKETS)
+                            labor_tax_credit, child_credit, BRACKETS, calculate)
 
 fails = []
 def check(name, got, want, tol=0):
@@ -101,6 +101,18 @@ be = break_even(50_000_000, 5_000_000)
 gain = net_salary(be)["annual_net"] - net_salary(50_000_000)["annual_net"]
 check("손익분기 500만 손실", 4_900_000 <= gain < 5_100_000, True)
 print(f"      손익분기 연봉 {be:,} (실수령 증가 {gain:,})")
+
+# 12) 비과세 수당(만원/월) — 식대 20만원 불리언과 같은 결과, 30만원은 더 늘고, 0은 기본과 같다
+check("비과세 20만 = 식대 불리언", calculate(50_000_000, nontax_man=20)["annual_net"],
+      calculate(50_000_000, meal=True)["annual_net"])
+check("비과세 30만 > 20만", calculate(50_000_000, nontax_man=30)["annual_net"] >
+      calculate(50_000_000, nontax_man=20)["annual_net"], True)
+check("비과세 0 = 기본", calculate(50_000_000, nontax_man=0)["annual_net"], net_salary(50_000_000)["annual_net"])
+check("비과세 30만 연 360만", calculate(50_000_000, nontax_man=30)["nontax_year"], 3_600_000)
+check("비과세 30만 과세 연봉 4,640만", calculate(50_000_000, nontax_man=30)["gross"], 46_400_000)
+check("비과세 > 연봉이면 연봉까지만", calculate(5_000_000, nontax_man=100)["nontax_year"], 5_000_000)
+check("비과세 30만 실수령 증가", calculate(50_000_000, nontax_man=30)["annual_net"] >
+      calculate(50_000_000, nontax_man=20)["annual_net"], True)
 
 print()
 print("FAILED:", len(fails), fails if fails else "")

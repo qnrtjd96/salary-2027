@@ -74,6 +74,9 @@ a{color:var(--brand)}
 .hero h1{margin:16px 0 10px;font-size:clamp(29px,7.4vw,44px);line-height:1.16;font-weight:850;letter-spacing:-.045em}
 .hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--brand),var(--mint) 85%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{margin:0;color:var(--ink2);font-size:14.5px;letter-spacing:-.01em}
+.ex-banner{margin-top:14px;padding:10px 12px;border-radius:12px;background:#fff7e8;border:1px solid #ffd9a8;color:#7a4210;font-size:12.5px;font-weight:700;line-height:1.5;letter-spacing:-.01em}
+.ex-banner b{font-weight:850;color:#6b3608}
+.ex-banner[hidden]{display:none}
 .stats{display:flex;flex-wrap:wrap;gap:7px;margin-top:18px}
 .stat{display:flex;align-items:baseline;gap:5px;background:var(--panel);border:1px solid var(--line);border-radius:13px;
   padding:8px 12px;box-shadow:var(--shadow-s);font-size:12.5px;color:var(--ink2)}
@@ -117,6 +120,7 @@ section{margin-top:14px}
 .sal-warn b{font-weight:850;color:#7a3607}
 
 .segs{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.segs[hidden]{display:none}
 .segs.two{grid-template-columns:repeat(2,1fr)}
 .seg{position:relative;display:block;cursor:pointer}
 .seg input{position:absolute;opacity:0;width:1px;height:1px}
@@ -140,6 +144,8 @@ details.more .note{font-size:11.5px;color:var(--ink3);margin:8px 0 12px;line-hei
 .result{padding:20px;background:linear-gradient(168deg,#0d1f1e,#123f3a 62%,#0b1c22);border:0;color:#fff;border-radius:var(--r);box-shadow:0 26px 60px -38px rgba(9,40,38,.9)}
 .res-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .res-label{font-size:12.5px;font-weight:800;color:rgba(255,255,255,.62);letter-spacing:.02em}
+.ex-chip{display:inline-block;margin-left:5px;font-size:10.5px;font-weight:850;color:#ffd9a8;border:1px solid rgba(255,217,168,.5);border-radius:999px;padding:1px 7px;vertical-align:1px;letter-spacing:-.01em}
+.ex-chip[hidden]{display:none}
 .badge{font-size:11.5px;font-weight:850;border-radius:999px;padding:5px 10px;letter-spacing:-.01em;white-space:nowrap}
 .badge.ok{background:rgba(16,185,129,.22);color:#8ef0c4;border:1px solid rgba(142,240,196,.35)}
 .badge.no{background:rgba(255,146,90,.18);color:#ffc09b;border:1px solid rgba(255,192,155,.35)}
@@ -305,6 +311,7 @@ body.cardmode #cardWrap{display:block}
   <div class="eyebrow">2027년 기준 · AI 10만원 실험실 3호</div>
   <h1 id="heroTitle">연봉 <em>5,000만 원</em>,<br />월 <em>348만 원</em> 받아요</h1>
   <p>2027년 4대보험·소득세로 계산한 내 실수령액. 이직 제안이 오면 <b>1년 손익</b>까지 같이 봅니다.</p>
+  <div class="ex-banner" id="exBanner" hidden>지금 보이는 숫자는 <b>예시</b>예요 — 연봉 5,000만원·나 혼자 기준. 아래 <b>1번 내 연봉</b>을 바꾸면 바로 내 값으로 다시 계산돼요.</div>
   <div class="stats">
     <div class="stat teal"><b>10%</b> 국민연금</div>
     <div class="stat"><b>7.19%</b> 건강보험</div>
@@ -359,9 +366,19 @@ body.cardmode #cardWrap{display:block}
   </div>
 
   <details class="more">
-    <summary>회사마다 다른 조건 (식대·고용보험)</summary>
-    <div class="note">체크하면 결과가 바로 바뀝니다. 둘 다 내 급여명세서에서 확인할 수 있어요.</div>
-    <label class="chk"><input type="checkbox" id="meal" /><span><b>식대 비과세 월 20만원</b> 받아요 — 과세 연봉이 240만원 줄어 세금·건보료가 내려가고, 그 240만원은 그대로 통장에 들어옵니다.</span></label>
+    <summary>회사마다 다른 조건 (비과세 수당·고용보험)</summary>
+    <div class="note">내 급여명세서에서 확인할 수 있어요. 입력하면 결과가 바로 바뀝니다.</div>
+    <div class="field" style="margin-bottom:12px">
+      <label for="nontax">월 비과세 수당 <span class="hint">식대·차량유지비 등 · 만원</span></label>
+      <div class="inbox sm"><input id="nontax" inputmode="numeric" value="0" aria-label="월 비과세 수당(만원)" /><span class="unit">만원</span></div>
+      <div class="presets" id="nontaxPresets">
+        <button data-v="0">없음</button>
+        <button data-v="20">식대 20만</button>
+        <button data-v="30">30만</button>
+        <button data-v="50">50만</button>
+      </div>
+      <div class="sal-hint">식대 월 20만원처럼 세금·건보료에서 빠지는 비과세 수당이에요. 과세 연봉에서 빠지고 그 금액은 그대로 통장에 들어옵니다. 한도는 회사 급여명세서 기준으로 넣어 주세요.</div>
+    </div>
     <label class="chk"><input type="checkbox" id="emp" checked /><span><b>고용보험 1.0%</b> 적용 — 2027년 인상안(근로자 0.9→1.0%). 시행령이 아직 공포 전이라 회사가 0.9%로 떼면 체크를 풀어 주세요.</span></label>
   </details>
 </section>
@@ -369,7 +386,7 @@ body.cardmode #cardWrap{display:block}
 <!-- 결과 -->
 <section class="result">
   <div class="res-top">
-    <div class="res-label">월 실수령액</div>
+    <div class="res-label">월 실수령액 <span class="ex-chip" id="exChip" hidden>예시</span></div>
     <div class="badge ok" id="effBadge">4대보험+세금 21.5%</div>
   </div>
   <div class="res-big"><span class="v" id="netBig">348</span><span class="u" id="netUnit">만 6,164원</span></div>
@@ -421,6 +438,16 @@ body.cardmode #cardWrap{display:block}
       <label for="bonus">포기하는 성과급 <span class="hint">만원 · 세전</span></label>
       <div class="inbox sm"><input id="bonus" inputmode="numeric" value="0" aria-label="이직으로 포기하는 성과급(세전, 만원)" /><span class="unit">만원</span></div>
     </div>
+  </div>
+
+  <div class="field" style="margin-top:12px">
+    <label for="other">연봉 외 한 번에 받는 돈 <span class="hint">세전 · 만원</span></label>
+    <div class="inbox sm"><input id="other" inputmode="numeric" value="" placeholder="예: 200" aria-label="연봉 외 한 번에 받는 돈(세전, 만원)" /><span class="unit">만원</span></div>
+    <div class="segs two" id="otherDirWrap" style="margin-top:8px" hidden>
+      <label class="seg"><input type="radio" name="otherDir" value="in" checked /><span>새 회사에서 받아요 (+)</span></label>
+      <label class="seg"><input type="radio" name="otherDir" value="out" /><span>지금 회사에서 포기해요 (−)</span></label>
+    </div>
+    <div class="sal-hint">명절 상여·사이닝 보너스·퇴직금 정산처럼 연봉에 안 들어간 돈이에요. 이직하며 못 받게 되는 금액이면 '포기해요'를 골라 주세요.</div>
   </div>
 
   <details class="more" id="offerMore">
@@ -573,7 +600,7 @@ body.cardmode #cardWrap{display:block}
   <ul>
     <li>연봉을 12로 나눈 금액을 매월 같은 보수로 보고 1년 평균을 계산합니다. 실제로는 간이세액표로 매월 떼고 연말정산에서 정산하므로, 월별 입금액은 이 숫자와 조금 다를 수 있습니다.</li>
     <li>연금계좌·보장성보험·의료비·월세·기부금 세액공제, 중소기업 취업자 감면, 성과급·상여 지급 시점, 주휴·수당 구성은 반영하지 않습니다. 회사 급여명세서와 홈택스 연말정산 결과가 우선입니다.</li>
-    <li>이직 손익의 연차수당은 통상임금(월급÷209×8) 가정, 성과급은 전액 상실 가정입니다. 성과급·연차수당 손실은 지금 연봉의 실수령 비율로 세후 환산해 반영했습니다. 퇴직금은 이직 시 정산되므로 손실로 넣지 않았습니다. 세무·노무 자문이 아닙니다.</li>
+    <li>이직 손익의 연차수당은 통상임금(월급÷209×8) 가정, 성과급은 전액 상실 가정입니다. 성과급·연차수당 손실은 지금 연봉의 실수령 비율로 세후 환산해 반영했습니다. 연봉 외 한 번에 받는 돈(명절 상여·사이닝 보너스 등)은 받는 쪽이면 새 연봉, 포기하는 쪽이면 지금 연봉의 실수령 비율로 세후 환산한 근사값입니다. 퇴직금은 이직 시 정산되므로 손실로 넣지 않았습니다. 세무·노무 자문이 아닙니다.</li>
   </ul>
   <div class="brandmark"><span class="pill">AI 10만원 실험실</span> 실험 3호 · 운영비 0원 · 광고 배너 없음</div>
   <div class="brandmark" style="margin-top:6px">이 페이지에는 쿠팡 파트너스 등 제휴 링크나 자체 디지털 상품이 포함될 수 있으며, 링크를 통한 구매 시 수수료를 받을 수 있습니다. 계산 결과에는 영향을 주지 않습니다.</div>
@@ -635,7 +662,7 @@ body.cardmode #cardWrap{display:block}
     penMin: 410000,
     penMax: 6590000
   };
-  var MEAL_DEDUCT = 2400000;   // 식대 비과세 월 20만 × 12
+  var NONTAX_YEAR_PER_MAN = 120000;   // 월 비과세 수당 1만원 × 12개월
   var TAX_BRACKETS = [
     [14000000, 0.06, 0],
     [50000000, 0.15, 1260000],
@@ -736,36 +763,39 @@ body.cardmode #cardWrap{display:block}
     };
   }
 
-  /* 식대 비과세까지 반영한 최종 계산 */
-  function calculate(gross, dep, kids, meal, employRate){
+  /* 비과세 수당(식대·차량유지비 등)까지 반영한 최종 계산 — nontaxMan: 월 비과세 수당(만원) */
+  function calculate(gross, dep, kids, nontaxMan, employRate){
     gross = Math.max(0, Math.round(gross));
     if (gross === 0) {
       return { gross:0, grossInput:0, monthlyPay:0, premiums:{pension:0,health:0,ltc:0,employ:0,total:0},
                premiumsYear:{pension:0,health:0,ltc:0,employ:0,total:0}, earned:0, incomeAmount:0,
                baseDed:0, pensionDed:0, healthDed:0, useHealth:false, base:0, calcTax:0,
                laborCredit:0, stdCredit:0, kidCredit:0, incomeTax:0, localTax:0,
-               totalDed:0, annualNet:0, monthlyNet:0, effRate:0 };
+               totalDed:0, annualNet:0, monthlyNet:0, effRate:0, nontax:0 };
     }
-    var taxable = Math.max(0, gross - (meal ? MEAL_DEDUCT : 0));
+    var ntYear = Math.min(gross, Math.max(0, Math.round((nontaxMan || 0) * NONTAX_YEAR_PER_MAN)));
+    var taxable = Math.max(0, gross - ntYear);
     var r = netOf(taxable, dep, kids, employRate);
-    if (meal) {
-      r.annualNet += MEAL_DEDUCT;
+    if (ntYear > 0) {
+      r.annualNet += ntYear;
       r.monthlyNet = Math.floor(r.annualNet / 12);
-      r.meal = MEAL_DEDUCT;
     }
+    r.nontax = ntYear;
     r.effRate = r.totalDed / gross;
     r.grossInput = gross;
     return r;
   }
 
   /* ---------- 상태 ---------- */
-  var state = { sal:5000, dep:1, kids:0, meal:false, emp:true,
-                offer:0, bonus:0, leave:0, prob:0, probRate:90, target:0, tblAll:false };
+  var state = { sal:5000, dep:1, kids:0, nontax:0, emp:true,
+                offer:0, bonus:0, other:0, otherDir:"in", leave:0, prob:0, probRate:90, target:0,
+                tblAll:false, example:false };
 
   function empRate(){ return state.emp ? RATE.employ : RATE.employOld; }
 
   function readParams(){
     var q = new URLSearchParams(location.search);
+    state.example = location.search === "";
     function num(k, d, min, max){
       var v = q.get(k); if (v === null) return d;
       var n = Number(digits(v)); if (!n && digits(v) === "") return d;
@@ -774,10 +804,12 @@ body.cardmode #cardWrap{display:block}
     state.sal = num("sal", state.sal, 0, 100000);
     state.dep = num("dep", state.dep, 1, 4);
     state.kids = num("kids", state.kids, 0, 3);
-    state.meal = q.get("meal") === "1";
+    state.nontax = q.get("nt") !== null ? num("nt", 0, 0, 100) : (q.get("meal") === "1" ? 20 : 0);
     state.emp = q.get("emp") !== "0";
     state.offer = num("of", state.offer, 0, 100000);
     state.bonus = num("bn", state.bonus, 0, 100000);
+    state.other = num("oth", state.other, 0, 100000);
+    state.otherDir = q.get("od") === "out" ? "out" : "in";
     state.leave = num("lv", state.leave, 0, 999);
     state.prob = num("pb", state.prob, 0, 12);
     state.probRate = num("pr", state.probRate, 0, 100);
@@ -785,20 +817,22 @@ body.cardmode #cardWrap{display:block}
   }
   function paramUrl(){
     return location.origin + location.pathname + "?sal=" + state.sal + "&dep=" + state.dep
-      + "&kids=" + state.kids + "&meal=" + (state.meal?1:0) + "&emp=" + (state.emp?1:0)
+      + "&kids=" + state.kids + "&meal=" + (state.nontax === 20 ? 1 : 0) + "&emp=" + (state.emp?1:0)
+      + (state.nontax > 0 && state.nontax !== 20 ? "&nt=" + state.nontax : "")
       + (state.offer ? "&of=" + state.offer : "")
       + (state.bonus ? "&bn=" + state.bonus : "")
+      + (state.other ? "&oth=" + state.other + (state.otherDir === "out" ? "&od=out" : "") : "")
       + (state.leave ? "&lv=" + state.leave : "")
       + (state.prob ? "&pb=" + state.prob + "&pr=" + state.probRate : "")
       + (state.target ? "&tg=" + state.target : "");
   }
 
   /* ---------- 역산 ---------- */
-  function salaryForNet(targetMonthly, dep, kids, meal){
+  function salaryForNet(targetMonthly, dep, kids, nontax){
     var lo = 0, hi = 500000000;
     for (var i=0;i<90;i++){
       var mid = (lo+hi)/2;
-      if (calculate(mid, dep, kids, meal, empRate()).monthlyNet >= targetMonthly) hi = mid;
+      if (calculate(mid, dep, kids, nontax, empRate()).monthlyNet >= targetMonthly) hi = mid;
       else lo = mid;
     }
     return Math.ceil(hi/10000)*10000;
@@ -808,8 +842,8 @@ body.cardmode #cardWrap{display:block}
   function offerCalc(){
     var A = state.sal * 10000, B = state.offer * 10000;
     var rate = empRate();
-    var na = calculate(A, state.dep, state.kids, state.meal, rate);
-    var nb = calculate(B, state.dep, state.kids, state.meal, rate);
+    var na = calculate(A, state.dep, state.kids, state.nontax, rate);
+    var nb = calculate(B, state.dep, state.kids, state.nontax, rate);
     var annualGain = nb.annualNet - na.annualNet;
     var monthlyGain = Math.floor(annualGain / 12);
 
@@ -821,17 +855,25 @@ body.cardmode #cardWrap{display:block}
     var bonusLoss = state.bonus * 10000 * netRatioA;          // 포기하는 성과급 (세후 환산)
     var probLoss = state.prob * (B/12) * (1 - state.probRate/100) * netRatio;
 
-    var loss = leavePay + bonusLoss + probLoss;
-    var net1y = annualGain - loss;
+    // 연봉 외 한 번에 받는 돈: 새 회사에서 받으면 새 연봉 비율, 지금 회사에서 포기하면 지금 연봉 비율로 세후 환산
+    var otherAmt = state.other * 10000;
+    var otherIn = state.otherDir !== "out";
+    var otherGain = otherIn ? otherAmt * netRatio : 0;
+    var otherLoss = otherIn ? 0 : otherAmt * netRatioA;
+
+    var loss = leavePay + bonusLoss + probLoss + otherLoss;
+    var net1y = annualGain + otherGain - loss;
     var payback = monthlyGain > 0 ? loss / monthlyGain : Infinity;
 
-    // 손익분기: annualGain(B) >= loss(B) (수습 감액은 B에 따라 커짐)
+    // 손익분기: annualGain(B) + 연봉 외 받는 돈 >= loss(B) (수습 감액·연봉 외 받는 돈은 B에 따라 커짐)
     function gapAt(x){
-      var n = calculate(x, state.dep, state.kids, state.meal, rate);
+      var n = calculate(x, state.dep, state.kids, state.nontax, rate);
       var g = n.annualNet - na.annualNet;
-      var pl = state.prob * (x/12) * (1 - state.probRate/100) * (x > 0 ? n.annualNet/x : 0);
-      var l = leavePay + bonusLoss + pl;
-      return g - l;
+      var ratioX = x > 0 ? n.annualNet / x : 0;
+      var pl = state.prob * (x/12) * (1 - state.probRate/100) * ratioX;
+      var og = otherIn ? otherAmt * ratioX : 0;
+      var l = leavePay + bonusLoss + otherLoss + pl;
+      return g + og - l;
     }
     var breakEven = null;
     if (gapAt(A) >= 0) breakEven = A;
@@ -844,14 +886,15 @@ body.cardmode #cardWrap{display:block}
       breakEven = (hi < A*3 - 1) ? Math.round(hi/10000)*10000 : null;
     }
     return { A:A, B:B, na:na, nb:nb, annualGain:annualGain, monthlyGain:monthlyGain,
-             leavePay:leavePay, bonusLoss:bonusLoss, probLoss:probLoss, loss:loss,
+             leavePay:leavePay, bonusLoss:bonusLoss, probLoss:probLoss,
+             otherGain:otherGain, otherLoss:otherLoss, loss:loss,
              net1y:net1y, payback:payback, breakEven:breakEven };
   }
 
   /* ---------- 렌더 ---------- */
   function renderMs(){
     var gross = state.sal * 10000;
-    var r = calculate(gross, state.dep, state.kids, state.meal, empRate());
+    var r = calculate(gross, state.dep, state.kids, state.nontax, empRate());
     var big = fmtBig(r.monthlyNet);
     $("netBig").textContent = big[0];
     $("netUnit").textContent = big[1];
@@ -881,7 +924,7 @@ body.cardmode #cardWrap{display:block}
     $("barTaxTxt").textContent = "월 " + comma(Math.floor((r.incomeTax + r.localTax)/12)) + "원 · " + taxPct.toFixed(1) + "%";
 
     var note = "소득세는 연말정산 기준으로 계산했어요(월별 원천징수는 조금 다를 수 있음).";
-    if (state.meal) note = "식대 비과세 20만원을 포함해 계산했어요. 과세 연봉은 " + fmtWon(gross - MEAL_DEDUCT) + "입니다.";
+    if (r.nontax > 0) note = "비과세 수당 월 " + comma(state.nontax) + "만원을 포함해 계산했어요. 과세 연봉은 " + fmtWon(gross - r.nontax) + "입니다.";
     if (gross <= 0) note = "세전 연봉을 입력하면 4대보험·세금과 월 실수령액이 바로 계산돼요.";
     $("resNote").textContent = note;
 
@@ -892,7 +935,7 @@ body.cardmode #cardWrap{display:block}
       ["기본공제 " + Math.max(1,state.dep) + "명", "-" + fmtWon(r.baseDed), 1],
       ["국민연금(연금보험료공제)", "-" + fmtWon(r.pensionDed), 1]
     ];
-    if (state.meal) rows.splice(1, 0, ["식대 비과세", "-" + fmtWon(MEAL_DEDUCT), 1]);
+    if (r.nontax > 0) rows.splice(1, 0, ["비과세 수당", "-" + fmtWon(r.nontax), 1]);
     if (r.healthDed > 0) rows.push(["건강·장기요양보험료", "-" + fmtWon(r.healthDed), 1]);
     rows.push(["과세표준", fmtWon(r.base), 2]);
     rows.push(["산출세액", fmtWon(r.calcTax), 0]);
@@ -960,13 +1003,15 @@ body.cardmode #cardWrap{display:block}
 
     var list = "";
     list += '<div><span>연 실수령 차이 <small style="color:var(--ink3);font-weight:700">(손실 반영 전)</small></span><b>' + (o.annualGain>=0?"+":"") + fmtWon(o.annualGain) + "</b></div>";
+    if (o.otherGain > 0) list += '<div><span>연봉 외 한 번 받는 돈 <small style="color:var(--ink3);font-weight:700">(세후 환산)</small></span><b>+' + fmtWon(o.otherGain) + "</b></div>";
     if (o.bonusLoss > 0) list += '<div class="minus"><span>포기하는 성과급 <small style="color:var(--ink3);font-weight:700">(세후 환산)</small></span><b>-' + fmtWon(o.bonusLoss) + "</b></div>";
     if (o.leavePay > 0) list += '<div class="minus"><span>사라지는 연차수당 ' + state.leave + "일 <small style=\"color:var(--ink3);font-weight:700\">(세후 환산)</small></span><b>-" + fmtWon(o.leavePay) + "</b></div>";
     if (o.probLoss > 0) list += '<div class="minus"><span>수습 ' + state.prob + "개월 감액</span><b>-" + fmtWon(o.probLoss) + "</b></div>";
+    if (o.otherLoss > 0) list += '<div class="minus"><span>포기하는 연봉 외 금액 <small style="color:var(--ink3);font-weight:700">(세후 환산)</small></span><b>-' + fmtWon(o.otherLoss) + "</b></div>";
     if (o.loss > 0) list += "<div><span>손실 합계</span><b>-" + fmtWon(o.loss) + "</b></div>";
     if (o.loss > 0 && isFinite(o.payback)) list += "<div><span>손실 회수 기간</span><b>" + (o.payback >= 12 ? (o.payback/12).toFixed(1) + "년" : Math.ceil(o.payback) + "개월") + "</b></div>";
     if (o.breakEven) list += "<div><span>손익분기 연봉</span><b>" + fmtMan(o.breakEven) + "원</b></div>";
-    if (o.loss > 0) list += '<div class="total"><span>손실 반영 1년 손익</span><b>' + (o.net1y>=0?"+":"") + fmtWon(o.net1y) + "</b></div>";
+    if (o.loss > 0 || o.otherGain > 0) list += '<div class="total"><span>' + (o.loss > 0 ? "손실 반영 1년 손익" : "1년 손익") + '</span><b>' + (o.net1y>=0?"+":"") + fmtWon(o.net1y) + "</b></div>";
     $("orList").innerHTML = list;
 
     var tips = [];
@@ -986,6 +1031,7 @@ body.cardmode #cardWrap{display:block}
       tips.push({hot:true, html:"연봉을 3배로 올려도 1년 손실을 못 메우는 조건이에요. 손실 항목(성과급·수습)을 다시 확인해 보세요."});
     }
     if (o.loss > 0) tips.push({html:"성과급은 <b>지급일 이후</b>에 이직하면 받을 수 있어요. 지급 예정일이 가깝다면 그만큼 손실이 사라집니다."});
+    if (o.otherGain > 0 || o.otherLoss > 0) tips.push({html:"연봉 외 금액은 <b>한 번 받는 돈</b>이라 매년 반복되지 않아요. 1년 뒤 비교에만 넣었습니다."});
     tips.push({html:"퇴직금은 이직할 때 정산받으니 손실이 아니에요. 다만 1년을 못 채우고 또 옮기면 그 기간 퇴직금이 사라집니다."});
     tips.push({html:"연차수당은 회사 취업규칙에 따라 <b>소멸</b>될 수도, 지급될 수도 있어요. 인사팀에 먼저 확인하세요."});
 
@@ -1002,8 +1048,8 @@ body.cardmode #cardWrap{display:block}
       return;
     }
     var target = state.target * 10000;
-    var need = salaryForNet(target, state.dep, state.kids, state.meal);
-    var needNet = calculate(need, state.dep, state.kids, state.meal, empRate());
+    var need = salaryForNet(target, state.dep, state.kids, state.nontax);
+    var needNet = calculate(need, state.dep, state.kids, state.nontax, empRate());
     var gap = need - state.sal * 10000;
     var out = "월 <b>" + comma(state.target) + "만원</b>을 받으려면 연봉 <b style='color:var(--brand);font-size:15px'>"
       + fmtMan(need) + "원</b>이 필요해요. (월 " + comma(needNet.monthlyNet) + "원)";
@@ -1020,7 +1066,7 @@ body.cardmode #cardWrap{display:block}
     var rows = "", mine = state.sal;
     var center = clamp(mine, 2000, 10000);
     for (var man = 2000; man <= 10000; man += 100){
-      var r = calculate(man*10000, state.dep, state.kids, state.meal, empRate());
+      var r = calculate(man*10000, state.dep, state.kids, state.nontax, empRate());
       var isMe = Math.abs(man - mine) < 50;
       var hid = !state.tblAll && Math.abs(man - center) > 500;
       var cls = [];
@@ -1145,9 +1191,11 @@ body.cardmode #cardWrap{display:block}
       ctx.fillText(subline, 116, 872);
 
       var rows = [["연 실수령 차이", (o.annualGain>=0?"+":"") + fmtWon(o.annualGain)]];
+      if (o.otherGain) rows.push(["연봉 외 한 번 받는 돈", "+" + fmtWon(o.otherGain)]);
       if (o.bonusLoss) rows.push(["포기한 성과급", "-" + fmtWon(o.bonusLoss)]);
       if (o.leavePay) rows.push(["사라진 연차수당", "-" + fmtWon(o.leavePay)]);
       if (o.probLoss) rows.push(["수습 감액", "-" + fmtWon(o.probLoss)]);
+      if (o.otherLoss) rows.push(["포기한 연봉 외 금액", "-" + fmtWon(o.otherLoss)]);
       rows.slice(0,3).forEach(function(row, i){
         var y = 916 + i*38;
         ctx.fillStyle = "#8794a8"; ctx.font = "800 24px " + FONT;
@@ -1159,7 +1207,7 @@ body.cardmode #cardWrap{display:block}
       var pairs = [[3000, "3,000만"], [5000, "5,000만"], [7000, "7,000만"]];
       var maxMan = 7000;
       pairs.forEach(function(p, i){
-        var rr = calculate(p[0]*10000, state.dep, state.kids, state.meal, empRate());
+        var rr = calculate(p[0]*10000, state.dep, state.kids, state.nontax, empRate());
         var y = 800 + i*48;
         ctx.fillStyle = "#8794a8"; ctx.font = "800 26px " + FONT;
         ctx.fillText(p[1] + " 연봉", 116, y);
@@ -1198,15 +1246,26 @@ body.cardmode #cardWrap{display:block}
     $("sal").value = comma(state.sal);
     $("offer").value = state.offer > 0 ? comma(state.offer) : "";
     $("bonus").value = comma(state.bonus);
+    $("other").value = state.other > 0 ? comma(state.other) : "";
+    $("nontax").value = comma(state.nontax);
     $("leave").value = comma(state.leave);
     $("prob").value = comma(state.prob);
     $("probRate").value = comma(state.probRate);
     $("target").value = state.target > 0 ? comma(state.target) : "";
-    $("meal").checked = state.meal;
     $("emp").checked = state.emp;
     document.querySelectorAll('input[name="dep"]').forEach(function(el){ el.checked = Number(el.value) === state.dep; });
     document.querySelectorAll('input[name="kids"]').forEach(function(el){ el.checked = Number(el.value) === state.kids; });
+    document.querySelectorAll('input[name="otherDir"]').forEach(function(el){ el.checked = el.value === state.otherDir; });
     document.querySelectorAll("#salPresets button").forEach(function(b){ b.classList.toggle("on", Number(b.dataset.v) === state.sal); });
+    document.querySelectorAll("#nontaxPresets button").forEach(function(b){ b.classList.toggle("on", Number(b.dataset.v) === state.nontax); });
+    $("otherDirWrap").hidden = !(state.other > 0);
+    $("exBanner").hidden = !state.example; $("exChip").hidden = !state.example;
+  }
+
+  function markTouched(){
+    if (!state.example) return;
+    state.example = false;
+    $("exBanner").hidden = true; $("exChip").hidden = true;
   }
 
   function setSalWarn(raw){
@@ -1227,10 +1286,12 @@ body.cardmode #cardWrap{display:block}
   function bindNumber(id, key, min, max){
     var el = $(id);
     el.addEventListener("input", function(){
+      markTouched();
       var raw = digits(el.value);
-      if ((key === "offer" || key === "target") && raw === ""){
+      if ((key === "offer" || key === "target" || key === "other") && raw === ""){
         state[key] = 0;
         el.value = "";
+        if (key === "other") $("otherDirWrap").hidden = true;
         renderMs();
         return;
       }
@@ -1249,11 +1310,15 @@ body.cardmode #cardWrap{display:block}
       if (key === "sal"){
         document.querySelectorAll("#salPresets button").forEach(function(x){ x.classList.toggle("on", Number(x.dataset.v) === state.sal); });
       }
+      if (key === "nontax"){
+        document.querySelectorAll("#nontaxPresets button").forEach(function(x){ x.classList.toggle("on", Number(x.dataset.v) === state.nontax); });
+      }
+      if (key === "other") $("otherDirWrap").hidden = !(state.other > 0);
       renderMs();
     });
     el.addEventListener("blur", function(){
       if (key === "sal" && digits(el.value) !== "" && Number(digits(el.value)) >= 100000) return;
-      el.value = ((key === "offer" && state.offer <= 0) || (key === "target" && state.target <= 0)) ? "" : comma(state[key]);
+      el.value = ((key === "offer" && state.offer <= 0) || (key === "target" && state.target <= 0) || (key === "other" && state.other <= 0)) ? "" : comma(state[key]);
     });
   }
 
@@ -1262,16 +1327,19 @@ body.cardmode #cardWrap{display:block}
     setInputs();
 
     document.querySelectorAll('input[name="dep"]').forEach(function(el){
-      el.addEventListener("change", function(){ state.dep = Number(el.value); renderMs(); });
+      el.addEventListener("change", function(){ markTouched(); state.dep = Number(el.value); renderMs(); });
     });
     document.querySelectorAll('input[name="kids"]').forEach(function(el){
-      el.addEventListener("change", function(){ state.kids = Number(el.value); renderMs(); });
+      el.addEventListener("change", function(){ markTouched(); state.kids = Number(el.value); renderMs(); });
     });
-    $("meal").addEventListener("change", function(){ state.meal = this.checked; renderMs(); });
-    $("emp").addEventListener("change", function(){ state.emp = this.checked; renderMs(); });
+    document.querySelectorAll('input[name="otherDir"]').forEach(function(el){
+      el.addEventListener("change", function(){ markTouched(); state.otherDir = el.value; renderMs(); });
+    });
+    $("emp").addEventListener("change", function(){ markTouched(); state.emp = this.checked; renderMs(); });
 
     document.querySelectorAll("#salPresets button").forEach(function(b){
       b.addEventListener("click", function(){
+        markTouched();
         state.sal = Number(b.dataset.v);
         $("sal").value = comma(state.sal);
         setSalWarn(0);
@@ -1279,10 +1347,21 @@ body.cardmode #cardWrap{display:block}
         renderMs();
       });
     });
+    document.querySelectorAll("#nontaxPresets button").forEach(function(b){
+      b.addEventListener("click", function(){
+        markTouched();
+        state.nontax = Number(b.dataset.v);
+        $("nontax").value = comma(state.nontax);
+        document.querySelectorAll("#nontaxPresets button").forEach(function(x){ x.classList.toggle("on", x === b); });
+        renderMs();
+      });
+    });
 
     bindNumber("sal", "sal", 0, 100000);
     bindNumber("offer", "offer", 0, 100000);
     bindNumber("bonus", "bonus", 0, 100000);
+    bindNumber("other", "other", 0, 100000);
+    bindNumber("nontax", "nontax", 0, 100);
     bindNumber("leave", "leave", 0, 999);
     bindNumber("prob", "prob", 0, 12);
     bindNumber("probRate", "probRate", 0, 100);
@@ -1327,16 +1406,18 @@ body.cardmode #cardWrap{display:block}
     toastTimer = setTimeout(function(){ t.classList.remove("on"); }, 1800);
   }
 
-  window.__calc = function(gross, dep, kids, meal, emp){
-    var r = calculate(gross, dep, kids, !!meal, emp ? RATE.employ : RATE.employOld);
+  window.__calc = function(gross, dep, kids, mealOrMan, emp){
+    var man = (mealOrMan === true) ? 20 : (mealOrMan === false ? 0 : Number(mealOrMan || 0));
+    var r = calculate(gross, dep, kids, man, emp ? RATE.employ : RATE.employOld);
     return { monthlyNet:r.monthlyNet, annualNet:r.annualNet, incomeTax:r.incomeTax,
              localTax:r.localTax, base:r.base, premiums:r.premiums.total,
-             effRate:r.effRate, calcTax:r.calcTax, laborCredit:r.laborCredit };
+             effRate:r.effRate, calcTax:r.calcTax, laborCredit:r.laborCredit, nontax:r.nontax };
   };
   window.__offer = function(){
     var o = offerCalc();
     return { annualGain:o.annualGain, loss:o.loss, net1y:o.net1y, breakEven:o.breakEven,
-             payback:(isFinite(o.payback)?o.payback:null), monthlyGain:o.monthlyGain };
+             payback:(isFinite(o.payback)?o.payback:null), monthlyGain:o.monthlyGain,
+             otherGain:o.otherGain, otherLoss:o.otherLoss };
   };
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

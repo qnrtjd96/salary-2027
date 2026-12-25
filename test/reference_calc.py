@@ -145,14 +145,18 @@ def net_salary(gross, dependents=1, children=0, employ_rate=EMPLOY_WORKER):
 
 MEAL_DEDUCT = 2_400_000
 
-def calculate(gross, dep=1, kids=0, meal=False, employ_rate=EMPLOY_WORKER):
-    """JS calculate()와 동일 규칙 (식대 비과세 포함)"""
+def calculate(gross, dep=1, kids=0, meal=False, employ_rate=EMPLOY_WORKER, nontax_man=None):
+    """JS calculate()와 동일 규칙 (비과세 수당 포함).
+    nontax_man: 월 비과세 수당(만원). None이면 기존 meal 불리언(True=식대 20만원)으로 해석."""
     gross = max(0, int(round(gross)))
-    taxable = max(0, gross - (MEAL_DEDUCT if meal else 0))
+    man = (20 if meal else 0) if nontax_man is None else nontax_man
+    nt_year = min(gross, max(0, int(round(man * 120_000))))
+    taxable = max(0, gross - nt_year)
     r = net_salary(taxable, dep, kids, employ_rate)
-    if meal:
-        r["annual_net"] += MEAL_DEDUCT
+    if nt_year:
+        r["annual_net"] += nt_year
         r["monthly_net"] = r["annual_net"] // 12
+    r["nontax_year"] = nt_year
     r["gross_input"] = gross
     r["eff_rate"] = (r["annual_deduction"] / gross) if gross else 0
     return r
